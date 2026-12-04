@@ -90,43 +90,40 @@ impl Fetcher {
         Self::extract_tarball(tarball_path, extract_dir)
     }
 
-    /// Downloads a file from URL to the specified path.
+    /// Downloads a file to the specified path. In Rust, with the roots it needs, because a build image may have no curl.
     fn download(url: &str, dest: &Path) -> io::Result<()> {
         println!("cargo:warning=Downloading {}...", url);
 
-        let output = Command::new("curl")
-            .args(["-fsSL", "-o", dest.to_str().unwrap(), url])
-            .output()?;
+        let response = ureq::get(url)
+            .call()
+            .map_err(|e| io::Error::other(format!("download failed: {}", e)))?;
+        let mut reader = response.into_reader();
+        let mut file = std::fs::File::create(dest)?;
 
-        if !output.status.success() {
-            return Err(io::Error::other(format!(
-                "curl failed: {}",
-                String::from_utf8_lossy(&output.stderr)
-            )));
-        }
+        std::io::copy(&mut reader, &mut file)?;
 
         Ok(())
     }
 
     /// Verifies SHA256 checksum of a file.
     fn verify_sha256(file: &Path, expected: &str) -> io::Result<()> {
-        let (cmd, args): (&str, Vec<&str>) = if cfg!(target_os = "linux") {
-            ("sha256sum", vec![file.to_str().unwrap()])
-        } else {
-            ("shasum", vec!["-a", "256", file.to_str().unwrap()])
-        };
+        use sha2::{Digest, Sha256};
 
-        let output = Command::new(cmd).args(&args).output()?;
+        let mut hasher = Sha256::new();
+        let mut reader = std::io::BufReader::new(std::fs::File::open(file)?);
+        let mut buffer = [0u8; 64 * 1024];
 
-        if !output.status.success() {
-            return Err(io::Error::other(format!("{} failed", cmd)));
+        loop {
+            let read = std::io::Read::read(&mut reader, &mut buffer)?;
+
+            if read == 0 {
+                break;
+            }
+
+            hasher.update(&buffer[..read]);
         }
 
-        let actual = String::from_utf8_lossy(&output.stdout)
-            .split_whitespace()
-            .next()
-            .unwrap_or("")
-            .to_string();
+        let actual = hex::encode(hasher.finalize());
 
         if actual != expected {
             return Err(io::Error::new(

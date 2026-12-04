@@ -7,6 +7,11 @@ authors.workspace = true
 license.workspace = true
 description = "Builds and bundles bwrap from bubblewrap"
 repository = "https://github.com/acryldev/acrylmicrovm"
+homepage = "https://acryl.dev/acrylmicrovm"
+documentation = "https://docs.rs/acrylmicrovm-bubblewrap-sys"
+readme = "README.md"
+keywords = ["ffi", "bindings", "bubblewrap", "sandbox", "container"]
+categories = ["external-ffi-bindings", "api-bindings", "os"]
 links = "bubblewrap"
 exclude = ["vendor"]
 

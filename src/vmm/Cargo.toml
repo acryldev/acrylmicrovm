@@ -8,6 +8,10 @@ authors.workspace = true
 license.workspace = true
 description = "Virtual machine lifecycle and device model for AcrylMicrovm"
 repository = "https://github.com/acryldev/acrylmicrovm"
+homepage = "https://acryl.dev/acrylmicrovm"
+documentation = "https://docs.rs/acrylmicrovm-vmm"
+keywords = ["vm", "vmm", "sandbox", "isolation", "container"]
+categories = ["virtualization", "os"]
 
 [dependencies]
 acrylmicrovm-hypervisor.workspace = true

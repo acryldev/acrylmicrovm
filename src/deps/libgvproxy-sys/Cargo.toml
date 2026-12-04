@@ -7,6 +7,11 @@ authors.workspace = true
 license.workspace = true
 description = "FFI bindings to gvproxy-bridge C library"
 repository = "https://github.com/acryldev/acrylmicrovm"
+homepage = "https://acryl.dev/acrylmicrovm"
+documentation = "https://docs.rs/acrylmicrovm-libgvproxy-sys"
+readme = "README.md"
+keywords = ["ffi", "bindings", "gvproxy", "networking", "vm"]
+categories = ["external-ffi-bindings", "api-bindings", "network-programming"]
 
 # This tells Cargo that this crate links with libgvproxy
 links = "gvproxy"
