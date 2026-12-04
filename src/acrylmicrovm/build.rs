@@ -495,20 +495,17 @@ impl PrebuiltRuntime {
         }
     }
 
-    /// Downloads a file from URL using curl.
+    /// Downloads a file to `dest`. In Rust, with the roots it needs, because a build image may have no curl.
     fn download_file(url: &str, dest: &Path) -> io::Result<()> {
         println!("cargo:warning=Downloading {}...", url);
 
-        let output = Command::new("curl")
-            .args(["-fsSL", "-o", dest.to_str().unwrap(), url])
-            .output()?;
+        let response = ureq::get(url)
+            .call()
+            .map_err(|e| io::Error::other(format!("download failed: {}", e)))?;
+        let mut reader = response.into_reader();
+        let mut file = fs::File::create(dest)?;
 
-        if !output.status.success() {
-            return Err(io::Error::other(format!(
-                "curl failed: {}",
-                String::from_utf8_lossy(&output.stderr)
-            )));
-        }
+        io::copy(&mut reader, &mut file)?;
 
         Ok(())
     }
