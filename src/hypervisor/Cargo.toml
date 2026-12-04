@@ -8,6 +8,10 @@ authors.workspace = true
 license.workspace = true
 description = "Host hypervisor backends for AcrylMicrovm's VMM"
 repository = "https://github.com/acryldev/acrylmicrovm"
+homepage = "https://acryl.dev/acrylmicrovm"
+documentation = "https://docs.rs/acrylmicrovm-hypervisor"
+keywords = ["vm", "hypervisor", "sandbox", "isolation", "security"]
+categories = ["virtualization", "os"]
 
 [target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
 kvm-bindings = "0.14.1"

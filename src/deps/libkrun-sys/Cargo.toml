@@ -7,6 +7,11 @@ authors.workspace = true
 license.workspace = true
 description = "FFI bindings to libkrun and libkrunfw"
 repository = "https://github.com/acryldev/acrylmicrovm"
+homepage = "https://acryl.dev/acrylmicrovm"
+documentation = "https://docs.rs/acrylmicrovm-libkrun-sys"
+readme = "README.md"
+keywords = ["ffi", "bindings", "libkrun", "vm", "virtualization"]
+categories = ["external-ffi-bindings", "api-bindings", "virtualization"]
 
 links = "krun"
 exclude = ["vendor"]

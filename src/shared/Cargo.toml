@@ -7,6 +7,10 @@ authors.workspace = true
 license.workspace = true
 description = "Shared types and protocol definitions for AcrylMicrovm host-guest communication"
 repository = "https://github.com/acryldev/acrylmicrovm"
+homepage = "https://acryl.dev/acrylmicrovm"
+documentation = "https://docs.rs/acrylmicrovm-shared"
+keywords = ["vm", "sandbox", "protocol", "grpc", "types"]
+categories = ["virtualization"]
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
