@@ -138,7 +138,7 @@ Design: [runner attestation with gcp_iit](https://github.com/acryldev/acrylmicro
 
 A runner VM requests an instance identity token from its metadata server with
 `audience=<Secret Server URL>&format=full` and sends it in
-`X-AcrylMicrovm-Runner-Identity`. The API cannot mint such a token, so the
+`X-Acrylmicrovm-Runner-Identity`. The API cannot mint such a token, so the
 `runner_id` the fetch route gets cannot be forged by a compromised API.
 
 ```go
@@ -177,7 +177,7 @@ environment.
 - **Registry.** JSON `{mode: {machine_id: runner_id}}`, written by hand for
   staging. Unknown modes and empty IDs fail startup. An empty `gcp_iit` map,
   or a map for a disabled attestor, logs a warning.
-- **dev attestor.** Reads `X-AcrylMicrovm-Dev-Runner` and is refused unless
+- **dev attestor.** Reads `X-Acrylmicrovm-Dev-Runner` and is refused unless
   `ENVIRONMENT` is `local` or `dev`. It rejects runner IDs registered under
   another mode.
 - **Logging.** Rejection reasons name the failed check, never token content.

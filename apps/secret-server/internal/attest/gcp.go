@@ -13,7 +13,7 @@ const GCPIITName = "gcp_iit"
 
 // GCPIITHeader carries the VM's instance identity token (audience=<Secret Server
 // URL>&format=full). Cloud Run consumes Authorization, so it is never read here.
-const GCPIITHeader = "X-AcrylMicrovm-Runner-Identity"
+const GCPIITHeader = "X-Acrylmicrovm-Runner-Identity"
 
 // maxIssuedAtSkew tolerates clock drift between Google and this server.
 const maxIssuedAtSkew = 60 * time.Second

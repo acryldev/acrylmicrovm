@@ -10,7 +10,7 @@ import (
 const DevName = "dev"
 
 // DevHeader carries the runner ID directly. Local runs only.
-const DevHeader = "X-AcrylMicrovm-Dev-Runner"
+const DevHeader = "X-Acrylmicrovm-Dev-Runner"
 
 // Dev trusts the runner ID in DevHeader; New allows it only in local and dev.
 type Dev struct {
