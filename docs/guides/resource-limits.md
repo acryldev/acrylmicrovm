@@ -133,6 +133,9 @@ Boot and device I/O also consume this budget; very small allocations can hit exi
 | Existing host limits | A tighter `max_cpu_time` quota still applies; its cumulative `RLIMIT_CPU` behavior is unchanged |
 | Information queries | Return configured `cpus`, not CPU usage, reserved capacity, or proof of enforcement |
 
+Stopping or removing a Box does not depend on the cgroup: a Box that could not join it, for example
+because it was started in an SSH login session, is ended with all its processes as well.
+
 CPU configuration is immutable after creation.
 Restart, reconnect, disk snapshot restore, clone, and archive import retain it.
 Disk-only `restore_from_archive` retains the destination Box's CPU configuration.
