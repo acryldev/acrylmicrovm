@@ -121,7 +121,7 @@ help:
 	@echo "    make coverage:cli          - Add CLI unit and no-VM subprocess coverage"
 	@echo "    make coverage:report       - Render collected Rust profiles as LCOV and HTML"
 	@echo "    make coverage:bindings:external - Measure native SDK calls from C, Python and Node"
-	@echo "    make coverage:go           - Collect Go SDK, bridge, runner, image-service and Secret Server coverage"
+	@echo "    make coverage:go           - Collect Go SDK, bridge and Secret Server coverage"
 	@echo "    make coverage:python       - Collect Python SDK coverage"
 	@echo "    make coverage:node         - Collect Node.js SDK coverage"
 	@echo "    make coverage:python:integration - Collect Python unit and VM integration coverage"
