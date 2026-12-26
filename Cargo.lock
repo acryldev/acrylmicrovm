@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "acrylmicrovm"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm-bubblewrap-sys",
  "acrylmicrovm-e2fsprogs-sys",
@@ -93,14 +93,14 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-bubblewrap-sys"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "num_cpus",
 ]
 
 [[package]]
 name = "acrylmicrovm-c"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm",
  "cbindgen",
@@ -115,7 +115,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-cli"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm",
  "acrylmicrovm-test-utils",
@@ -175,14 +175,14 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-e2fsprogs-sys"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "num_cpus",
 ]
 
 [[package]]
 name = "acrylmicrovm-guest"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm-shared",
  "async-stream",
@@ -218,7 +218,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-hypervisor"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "kvm-bindings",
  "kvm-ioctls",
@@ -227,14 +227,14 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-libgvproxy-sys"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "acrylmicrovm-libkrun-sys"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "hex",
  "libc",
@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-node"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm",
  "acrylmicrovm-shared",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-python"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm",
  "futures",
@@ -274,7 +274,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-shared"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "futures",
  "proptest",
@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-shim"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm",
  "acrylmicrovm-shared",
@@ -326,7 +326,7 @@ dependencies = [
 
 [[package]]
 name = "acrylmicrovm-vmm"
-version = "0.13.2"
+version = "0.13.5"
 dependencies = [
  "acrylmicrovm-hypervisor",
  "bitflags 2.13.2",
