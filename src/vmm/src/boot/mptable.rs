@@ -96,7 +96,8 @@ pub(crate) fn write_mptable<M: GuestMemoryBackend>(ram: &M, vcpu_count: u8) -> i
     table.extend(*b"PCMP");
     table.extend(((HEADER_LEN + entries.len()) as u16).to_le_bytes());
     table.extend([SPEC_REVISION, 0]);
-    table.extend(*b"ACRYLMICROVM ");
+    // OEM id and product id: 8 and 12 bytes, fixed by the specification
+    table.extend(*b"ACRYL   ");
     table.extend(*b"VMM         ");
     table.extend([0; 6]);
     table.extend(entry_count.to_le_bytes());

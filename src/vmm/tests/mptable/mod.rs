@@ -57,7 +57,7 @@ fn check(count: u8) {
     assert_eq!(&table[..4], b"PCMP");
     assert!(sums_to_zero(&table));
     assert_eq!(table[6], 4);
-    assert_eq!(&table[8..28], b"ACRYLMICROVM VMM         ");
+    assert_eq!(&table[8..28], b"ACRYL   VMM         ");
     let entry_count = u16_at(&table, 34);
     assert_eq!(entry_count, u16::from(count) + 28);
     assert_eq!(u32_at(&table, 36), 0xfee0_0000);
