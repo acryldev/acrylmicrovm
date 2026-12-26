@@ -137,70 +137,6 @@ fn ensure_guest_version(version: &str, minimum: GuestVersion) -> AcrylMicrovmRes
     )))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const MINIMUM: GuestVersion = (0, 9, 8);
-
-    #[test]
-    fn aggregate_mount_identity_survives_proto_conversion() {
-        let config = VolumeConfig::Virtiofs {
-            tag: "AcrylMicrovmShared".into(),
-            device_tag: "acrylmicrovm".into(),
-            export_key: "shared".into(),
-            mount_point: String::new(),
-            read_only: true,
-            container_id: None,
-        };
-        let encoded = config.into_proto();
-        let Some(acrylmicrovm_shared::volume::Source::Virtiofs(fs)) = encoded.source else {
-            panic!("filesystem source")
-        };
-        assert_eq!(fs.tag, "AcrylMicrovmShared");
-        assert_eq!(fs.device_tag, "acrylmicrovm");
-        assert_eq!(fs.export_key, "shared");
-        assert!(fs.read_only);
-        let legacy = VolumeConfig::virtiofs("AcrylMicrovmShared", "", false, None).into_proto();
-        let Some(acrylmicrovm_shared::volume::Source::Virtiofs(fs)) = legacy.source else {
-            panic!("filesystem source")
-        };
-        assert!(fs.device_tag.is_empty() && fs.export_key.is_empty());
-    }
-
-    #[test]
-    fn guest_older_than_the_minimum_is_rejected() {
-        for version in ["0.9.7", "0.8.9", "0.9.7-rc1"] {
-            let error = ensure_guest_version(version, MINIMUM)
-                .expect_err("an old guest must not silently drop the field");
-
-            assert!(matches!(error, AcrylMicrovmError::Unsupported(_)));
-            assert!(
-                error.to_string().contains(version) && error.to_string().contains("0.9.8"),
-                "error should name both versions: {error}"
-            );
-        }
-    }
-
-    #[test]
-    fn guest_at_or_above_the_minimum_is_accepted() {
-        for version in ["0.9.8", "0.9.9", "0.10.0", "1.0.0", "0.9.8-rc1"] {
-            ensure_guest_version(version, MINIMUM)
-                .unwrap_or_else(|error| panic!("{version} should be accepted: {error}"));
-        }
-    }
-
-    #[test]
-    fn unparseable_guest_version_is_rejected() {
-        for version in ["", "0.9", "0.9.8.1", "abc", "0.x.8"] {
-            let error = ensure_guest_version(version, MINIMUM)
-                .expect_err("an unreadable version must fail closed");
-
-            assert!(matches!(error, AcrylMicrovmError::Unsupported(_)));
-        }
-    }
-}
-
 /// Configuration for guest initialization.
 #[derive(Debug)]
 pub struct GuestInitConfig {
@@ -328,4 +264,68 @@ pub struct NetworkInitConfig {
     pub ip: Option<String>,
     /// Gateway address (e.g., "192.168.127.1")
     pub gateway: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MINIMUM: GuestVersion = (0, 9, 8);
+
+    #[test]
+    fn aggregate_mount_identity_survives_proto_conversion() {
+        let config = VolumeConfig::Virtiofs {
+            tag: "AcrylMicrovmShared".into(),
+            device_tag: "acrylmicrovm".into(),
+            export_key: "shared".into(),
+            mount_point: String::new(),
+            read_only: true,
+            container_id: None,
+        };
+        let encoded = config.into_proto();
+        let Some(acrylmicrovm_shared::volume::Source::Virtiofs(fs)) = encoded.source else {
+            panic!("filesystem source")
+        };
+        assert_eq!(fs.tag, "AcrylMicrovmShared");
+        assert_eq!(fs.device_tag, "acrylmicrovm");
+        assert_eq!(fs.export_key, "shared");
+        assert!(fs.read_only);
+        let legacy = VolumeConfig::virtiofs("AcrylMicrovmShared", "", false, None).into_proto();
+        let Some(acrylmicrovm_shared::volume::Source::Virtiofs(fs)) = legacy.source else {
+            panic!("filesystem source")
+        };
+        assert!(fs.device_tag.is_empty() && fs.export_key.is_empty());
+    }
+
+    #[test]
+    fn guest_older_than_the_minimum_is_rejected() {
+        for version in ["0.9.7", "0.8.9", "0.9.7-rc1"] {
+            let error = ensure_guest_version(version, MINIMUM)
+                .expect_err("an old guest must not silently drop the field");
+
+            assert!(matches!(error, AcrylMicrovmError::Unsupported(_)));
+            assert!(
+                error.to_string().contains(version) && error.to_string().contains("0.9.8"),
+                "error should name both versions: {error}"
+            );
+        }
+    }
+
+    #[test]
+    fn guest_at_or_above_the_minimum_is_accepted() {
+        for version in ["0.9.8", "0.9.9", "0.10.0", "1.0.0", "0.9.8-rc1"] {
+            ensure_guest_version(version, MINIMUM)
+                .unwrap_or_else(|error| panic!("{version} should be accepted: {error}"));
+        }
+    }
+
+    #[test]
+    fn unparseable_guest_version_is_rejected() {
+        for version in ["", "0.9", "0.9.8.1", "abc", "0.x.8"] {
+            let error = ensure_guest_version(version, MINIMUM)
+                .expect_err("an unreadable version must fail closed");
+
+            assert!(matches!(error, AcrylMicrovmError::Unsupported(_)));
+        }
+    }
 }

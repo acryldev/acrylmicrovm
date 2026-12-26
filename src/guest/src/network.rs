@@ -112,7 +112,9 @@ pub async fn configure_network() -> AcrylMicrovmResult<()> {
                 Err(e)
             }
         })
-        .map_err(|e| AcrylMicrovmError::Internal(format!("Failed to assign IP address to eth0: {}", e)))?;
+        .map_err(|e| {
+            AcrylMicrovmError::Internal(format!("Failed to assign IP address to eth0: {}", e))
+        })?;
 
     // 5. Add default route via 192.168.127.1
     tracing::info!("  🚪 Setting default gateway: 192.168.127.1");

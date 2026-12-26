@@ -620,14 +620,14 @@ fn build_linux_spec(
     let uid_mappings = vec![LinuxIdMappingBuilder::default()
         .host_id(0u32)
         .container_id(0u32)
-        .size(65536u32)  // Map 0-65535 to cover all common users
+        .size(65536u32) // Map 0-65535 to cover all common users
         .build()
         .map_err(|e| AcrylMicrovmError::Internal(format!("Failed to build UID mapping: {}", e)))?];
 
     let gid_mappings = vec![LinuxIdMappingBuilder::default()
         .host_id(0u32)
         .container_id(0u32)
-        .size(65536u32)  // Map 0-65535 to cover all common groups
+        .size(65536u32) // Map 0-65535 to cover all common groups
         .build()
         .map_err(|e| AcrylMicrovmError::Internal(format!("Failed to build GID mapping: {}", e)))?];
 
