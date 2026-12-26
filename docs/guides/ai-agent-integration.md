@@ -471,6 +471,10 @@ image's `USER`, or the `user` you set on `BoxOptions`), so an agent running as a
 user can read them without any `chmod`/`chown` of its own. Directories created to hold the
 copy get the same owner. `copy_out` writes to the host and leaves host ownership alone.
 
+**`copy_out` is bounded.** A box cannot fill the host's disk: beyond 64 MiB a copy out stops
+with a resource-exhausted error when less than 1 GiB would stay free, counting both the staged
+archive and the unpacked files. It also ends when the box sends nothing for two minutes.
+
 **Paths under a mount are refused, in both directions.** `copy_in`/`copy_out` work on the
 rootfs layer from outside the container's mount namespace, so a path at or under a mount —
 `/tmp`, `/dev/shm`, a volume, or the `/etc/{hosts,hostname,resolv.conf}` binds — resolves

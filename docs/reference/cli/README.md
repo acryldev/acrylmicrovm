@@ -770,6 +770,10 @@ written before it stay.
 Copy a path outside the mount, or pipe a tar through `acrylmicrovm exec`. Files copied in are
 owned by the box's exec user.
 
+A copy **out** protects the host from a box that sends too much or nothing: beyond 64 MiB it
+stops when less than 1 GiB would stay free on the host's disk, and it ends when the box sends
+nothing for two minutes.
+
 **Examples:**
 
 ```bash

@@ -1099,6 +1099,7 @@ impl BoxImpl {
             )
             .await?;
 
+        crate::portal::interfaces::files::ensure_room_to_unpack(&temp_tar, host_dst)?;
         acrylmicrovm_shared::tar::unpack(
             temp_tar.to_path_buf(),
             host_dst.to_path_buf(),

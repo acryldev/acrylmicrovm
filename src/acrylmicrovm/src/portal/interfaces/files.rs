@@ -7,12 +7,25 @@ use crate::litebox::CopySourceKind;
 use acrylmicrovm_shared::{
     AcrylMicrovmError, AcrylMicrovmResult, BoxByteStream, DownloadRequest, FilesClient, UploadChunk,
 };
-use futures::StreamExt;
+use futures::{Stream, StreamExt, TryStreamExt};
+use std::path::Path;
+use std::time::Duration;
 use tokio::fs::File;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tonic::transport::Channel;
 
 const CHUNK_SIZE: usize = 1 << 20; // 1 MiB
+
+/// Free space a copy out of a box always leaves on the host's disk.
+const HOST_DISK_RESERVE: u64 = 1 << 30; // 1 GiB
+
+/// Copies up to this size are never refused for disk space, so a nearly full
+/// host can still take a small file out of a box.
+const SMALL_COPY: u64 = 64 << 20; // 64 MiB
+
+/// Longest wait for the next piece of a download. The guest reads straight
+/// from its disk, so a longer silence means it hangs or holds the host up.
+const DOWNLOAD_STALL: Duration = Duration::from_secs(120);
 
 /// Files service interface.
 pub struct FilesInterface {
@@ -105,35 +118,14 @@ impl FilesInterface {
     ) -> AcrylMicrovmResult<()> {
         let request = download_request(container_src, container_id, follow_symlinks);
 
-        let mut stream = self
-            .client
-            .download(request)
+        let stream = tokio::time::timeout(DOWNLOAD_STALL, self.client.download(request))
             .await
+            .map_err(|_| stalled(DOWNLOAD_STALL))?
             .map_err(map_tonic_err)?
-            .into_inner();
+            .into_inner()
+            .map_ok(|chunk| chunk.data);
 
-        let mut file = File::create(tar_dest)
-            .await
-            .map_err(|e| AcrylMicrovmError::Storage(format!("Failed to create tar file: {}", e)))?;
-
-        // Use explicit match for proper error handling
-        loop {
-            match stream.message().await {
-                Ok(Some(chunk)) => {
-                    file.write_all(&chunk.data).await.map_err(|e| {
-                        AcrylMicrovmError::Storage(format!("Failed to write tar file: {}", e))
-                    })?;
-                }
-                Ok(None) => break, // Stream ended
-                Err(e) => return Err(map_tonic_err(e)),
-            }
-        }
-
-        file.flush()
-            .await
-            .map_err(|e| AcrylMicrovmError::Storage(format!("Failed to flush tar file: {}", e)))?;
-
-        Ok(())
+        save_download(stream, tar_dest, DOWNLOAD_STALL, free_space).await
     }
 
     /// Upload a byte stream to the guest and extract at `dest_path`.
@@ -264,6 +256,89 @@ impl FilesInterface {
     }
 }
 
+/// Write a guest's download to `dest`, bounded in both ways a hostile or broken
+/// guest could abuse it: the host's disk keeps [`HOST_DISK_RESERVE`] free, and
+/// silence longer than `stall` ends the download.
+async fn save_download(
+    stream: impl Stream<Item = Result<Vec<u8>, tonic::Status>>,
+    dest: &Path,
+    stall: Duration,
+    free: impl Fn(&Path) -> AcrylMicrovmResult<u64>,
+) -> AcrylMicrovmResult<()> {
+    futures::pin_mut!(stream);
+    let mut file = File::create(dest)
+        .await
+        .map_err(|e| AcrylMicrovmError::Storage(format!("Failed to create tar file: {}", e)))?;
+    let mut written = 0u64;
+
+    while let Some(chunk) = tokio::time::timeout(stall, stream.next())
+        .await
+        .map_err(|_| stalled(stall))?
+    {
+        let data = chunk.map_err(map_tonic_err)?;
+        written += data.len() as u64;
+        refuse_if_disk_low(written, data.len() as u64, dest, &free)?;
+        file.write_all(&data)
+            .await
+            .map_err(|e| AcrylMicrovmError::Storage(format!("Failed to write tar file: {}", e)))?;
+    }
+
+    file.flush()
+        .await
+        .map_err(|e| AcrylMicrovmError::Storage(format!("Failed to flush tar file: {}", e)))
+}
+
+/// Refuse to unpack the archive `tar` to `dest` when that would use up the
+/// host's disk: the unpacked files need about the archive's size once more.
+pub(crate) fn ensure_room_to_unpack(tar: &Path, dest: &Path) -> AcrylMicrovmResult<()> {
+    let size = std::fs::metadata(tar)
+        .map_err(|e| AcrylMicrovmError::Storage(format!("Failed to read tar file: {}", e)))?
+        .len();
+    // the destination may not exist yet; its nearest existing parent is on the same disk
+    let existing = dest
+        .ancestors()
+        .find(|p| p.exists())
+        .unwrap_or(Path::new("."));
+
+    refuse_if_disk_low(size, size, existing, &free_space)
+}
+
+/// Fail when a copy of `total` bytes, about to write `next` more at `at`,
+/// would leave the host less than [`HOST_DISK_RESERVE`].
+fn refuse_if_disk_low(
+    total: u64,
+    next: u64,
+    at: &Path,
+    free: &impl Fn(&Path) -> AcrylMicrovmResult<u64>,
+) -> AcrylMicrovmResult<()> {
+    if total > SMALL_COPY && free(at)? < HOST_DISK_RESERVE.saturating_add(next) {
+        return Err(AcrylMicrovmError::ResourceExhausted(format!(
+            "copy stopped: it would leave less than {} MiB free on the host's disk",
+            HOST_DISK_RESERVE >> 20,
+        )));
+    }
+
+    Ok(())
+}
+
+/// Bytes an ordinary user can still write on the disk that holds `path`.
+fn free_space(path: &Path) -> AcrylMicrovmResult<u64> {
+    let fs = nix::sys::statvfs::statvfs(path).map_err(|e| {
+        AcrylMicrovmError::Storage(format!("Failed to read free disk space: {}", e))
+    })?;
+
+    // the field types differ between Linux and macOS
+    #[allow(clippy::unnecessary_cast)]
+    Ok((fs.blocks_available() as u64).saturating_mul(fs.fragment_size() as u64))
+}
+
+fn stalled(after: Duration) -> AcrylMicrovmError {
+    AcrylMicrovmError::Internal(format!(
+        "copy stopped: the box sent nothing for {} seconds",
+        after.as_secs()
+    ))
+}
+
 /// Build the guest request for reading `container_src` out.
 ///
 /// The API spells "the contents, not the directory" as `SRC/.`; the wire
@@ -311,6 +386,76 @@ fn map_tonic_err(err: tonic::Status) -> AcrylMicrovmError {
 mod tests {
     use super::*;
     use tonic::Status;
+
+    const STALL: Duration = Duration::from_millis(100);
+
+    fn mib(n: usize) -> Vec<u8> {
+        vec![7; n << 20]
+    }
+
+    /// A guest that never stops sending must not fill the host's disk.
+    #[tokio::test]
+    async fn endless_download_stops_before_the_host_disk_is_full() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("out.tar");
+        let disk = HOST_DISK_RESERVE + (100 << 20);
+        let free = |p: &Path| Ok(disk - std::fs::metadata(p).unwrap().len());
+
+        let endless = futures::stream::repeat(Ok(mib(1)));
+        let error = save_download(endless, &dest, STALL, free)
+            .await
+            .unwrap_err();
+
+        assert!(
+            matches!(error, AcrylMicrovmError::ResourceExhausted(_)),
+            "{error:?}"
+        );
+        assert!(std::fs::metadata(&dest).unwrap().len() <= 100 << 20);
+    }
+
+    /// A nearly full host can still take a small file out of a box.
+    #[tokio::test]
+    async fn small_download_passes_on_a_nearly_full_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("out.tar");
+        let chunks = futures::stream::iter([Ok(mib(1)), Ok(mib(2))]);
+
+        save_download(chunks, &dest, STALL, |_| Ok(0))
+            .await
+            .unwrap();
+
+        assert_eq!(std::fs::read(&dest).unwrap(), mib(3));
+    }
+
+    /// A guest that goes silent must not hold the caller forever.
+    #[tokio::test]
+    async fn silent_download_is_ended() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("out.tar");
+        let silent = futures::stream::iter([Ok(mib(1))]).chain(futures::stream::pending());
+
+        let error = save_download(silent, &dest, STALL, free_space)
+            .await
+            .unwrap_err();
+
+        assert!(error.to_string().contains("sent nothing"), "{error}");
+    }
+
+    #[test]
+    fn unpack_room_is_checked_where_the_destination_will_be_made() {
+        let dir = tempfile::tempdir().unwrap();
+        let tar = dir.path().join("out.tar");
+        std::fs::write(&tar, mib(1)).unwrap();
+        ensure_room_to_unpack(&tar, &dir.path().join("not/made/yet")).unwrap();
+
+        // sparse: an archive larger than any test machine's disk, without using it
+        std::fs::File::create(&tar)
+            .unwrap()
+            .set_len(8 << 40)
+            .unwrap();
+        let error = ensure_room_to_unpack(&tar, &dir.path().join("not/made/yet")).unwrap_err();
+        assert!(matches!(error, AcrylMicrovmError::ResourceExhausted(_)));
+    }
 
     /// The API spells "the contents" as `SRC/.`; the wire still carries
     /// `include_parent`. Every host-side download — local, or relayed for a
