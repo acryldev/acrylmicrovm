@@ -23,6 +23,8 @@
     ],
     "websiteURL": "https://acryl.dev/acrylmicrovm",
     "brandColor": "#111111",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
     "defaultPrompt": [
       "Use AcrylMicrovm to build and deploy an application.",
       "Deploy this project to AcrylMicrovm and give me its public URL.",
