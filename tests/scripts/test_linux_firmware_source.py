@@ -51,11 +51,21 @@ class LinuxFirmwareSourceTest(unittest.TestCase):
                 'install:\n\tmkdir -p "$(PREFIX)/lib64"\n'
                 '\tcp libkrunfw.so.5 "$(PREFIX)/lib64/"\n'
             )
-            # Only supply the build script's CPU-count dependency; all selection,
-            # make invocation, installation and ELF fixups are production code.
+            # Only supply the build script's dependencies; all selection, make
+            # invocation, installation and ELF fixups are production code. The
+            # download ones only have to compile: an explicit source needs none.
             wrapper = root / "build.rs"
             wrapper.write_text(
                 "mod num_cpus { pub fn get() -> usize { 1 } }\n"
+                "mod ureq { pub struct R; impl R {\n"
+                "  pub fn call(self) -> Result<R, String> { unimplemented!() }\n"
+                "  pub fn into_reader(self) -> std::io::Empty { std::io::empty() }\n"
+                "} pub fn get(_: &str) -> R { R } }\n"
+                "mod sha2 { pub trait Digest { fn new() -> Self; fn update(&mut self, _: &[u8]);\n"
+                "  fn finalize(self) -> Vec<u8>; }\n"
+                "pub struct Sha256; impl Digest for Sha256 { fn new() -> Self { Sha256 }\n"
+                "  fn update(&mut self, _: &[u8]) {} fn finalize(self) -> Vec<u8> { unimplemented!() } } }\n"
+                "mod hex { pub fn encode(_: Vec<u8>) -> String { unimplemented!() } }\n"
                 + f'include!(r#"{ROOT / "src/deps/libkrun-sys/build.rs"}"#);\n'
             )
             binary = root / "build"

@@ -302,6 +302,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v5
+      - name: Install patchelf, which the firmware build script runs
+        run: sudo apt-get update && sudo apt-get install -y patchelf
       - name: Test CI and coverage scripts against fake tools
         run: make test:unit:scripts
 

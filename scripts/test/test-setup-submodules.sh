@@ -56,8 +56,8 @@ create_remote() {
 }
 
 nested_oid="$(create_remote untrusted nested)"
-libkrun_oid="$(create_remote acryldev libkrun "$nested_oid")"
-libkrunfw_oid="$(create_remote acryldev libkrunfw)"
+libkrun_oid="$(create_remote libkrun libkrun "$nested_oid")"
+libkrunfw_oid="$(create_remote libkrun libkrunfw)"
 e2fsprogs_oid="$(create_remote tytso e2fsprogs)"
 bubblewrap_oid="$(create_remote containers bubblewrap)"
 
@@ -66,7 +66,7 @@ mkdir -p "$fixture"
 git -C "$fixture" init -q -b main
 git -C "$fixture" config user.name "AcrylMicrovm Setup Test"
 git -C "$fixture" config user.email "setup-test@acrylmicrovm.invalid"
-git config -f "$scratch/gitconfig" "url.file://$scratch/remotes/acryldev/.insteadOf" "https://github.com/acryldev/"
+git config -f "$scratch/gitconfig" "url.file://$scratch/remotes/libkrun/.insteadOf" "https://github.com/libkrun/"
 git config -f "$scratch/gitconfig" "url.file://$scratch/remotes/tytso/.insteadOf" "https://github.com/tytso/"
 git config -f "$scratch/gitconfig" "url.file://$scratch/remotes/containers/.insteadOf" "https://github.com/containers/"
 cp "$repo_root/.gitmodules" "$fixture/.gitmodules"
