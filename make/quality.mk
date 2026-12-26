@@ -137,8 +137,8 @@ lint\:node: _ensure-node-deps
 	@echo "🔍 Checking Node SDK lockfile..."
 	@cd sdks/node && node scripts/check-lockfile.mjs
 	@echo "🔍 Checking Node SDK native import boundary..."
-	@if rg -n "from ['\"]\\.\\./native/|import\\(['\"]\\.\\./native/" \
-		sdks/node/lib --glob '*.ts' --glob '!native.ts'; then \
+	@if grep -rnE "from ['\"]\\.\\./native/|import\\(['\"]\\.\\./native/" \
+		sdks/node/lib --include='*.ts' --exclude=native.ts; then \
 		echo ""; \
 		echo "❌ Checked-in Node TypeScript must not import ../native/ outside lib/native.ts."; \
 		exit 1; \

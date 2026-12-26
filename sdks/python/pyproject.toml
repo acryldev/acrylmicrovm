@@ -1,7 +1,7 @@
 # Modified by ACRYL, 2026
 [project]
 name = "acrylmicrovm"
-version = "0.13.1"
+version = "0.13.5"
 description = "Python bindings for AcrylMicrovm runtime"
 readme = "README.md"
 requires-python = ">=3.10"
