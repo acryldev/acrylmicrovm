@@ -16,7 +16,8 @@ import acrylmicrovm
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
-        not hasattr(acrylmicrovm, "AcrylMicrovm"), reason="native Rust extension not available"
+        not hasattr(acrylmicrovm, "AcrylMicrovm"),
+        reason="native Rust extension not available",
     ),
 ]
 
@@ -46,7 +47,9 @@ def _write_nested_virtualization_archive(path) -> None:
 async def test_untrusted_import_rejects_nested_virtualization(tmp_path) -> None:
     archive_path = tmp_path / "nested.acrylmicrovm"
     _write_nested_virtualization_archive(archive_path)
-    runtime = acrylmicrovm.AcrylMicrovm(acrylmicrovm.Options(home_dir=str(tmp_path / "home")))
+    runtime = acrylmicrovm.AcrylMicrovm(
+        acrylmicrovm.Options(home_dir=str(tmp_path / "home"))
+    )
 
     try:
         with pytest.raises(

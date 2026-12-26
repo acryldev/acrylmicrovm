@@ -21,7 +21,9 @@ async def test_images_pull_returns_metadata(shared_runtime: acrylmicrovm.AcrylMi
     assert result.layer_count > 0
 
 
-async def test_images_list_returns_cached_image(shared_runtime: acrylmicrovm.AcrylMicrovm):
+async def test_images_list_returns_cached_image(
+    shared_runtime: acrylmicrovm.AcrylMicrovm,
+):
     await shared_runtime.images.pull("alpine:latest")
 
     images = await shared_runtime.images.list()

@@ -66,7 +66,9 @@ async def test_secret_headers_rest_request():
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     runtime = acrylmicrovm.AcrylMicrovm.rest(
-        acrylmicrovm.AcrylMicrovmRestOptions(url=f"http://127.0.0.1:{server.server_port}")
+        acrylmicrovm.AcrylMicrovmRestOptions(
+            url=f"http://127.0.0.1:{server.server_port}"
+        )
     )
     templates = {"Authorization": "Bot {value}", "X-Key": "{value}"}
     try:
@@ -96,7 +98,9 @@ async def test_secret_headers_rest_request():
 async def test_secret_headers_reject_invalid_input(tmp_path, headers):
     rootfs = tmp_path / "rootfs"
     rootfs.mkdir()
-    runtime = acrylmicrovm.AcrylMicrovm(acrylmicrovm.Options(home_dir=str(tmp_path / "runtime")))
+    runtime = acrylmicrovm.AcrylMicrovm(
+        acrylmicrovm.Options(home_dir=str(tmp_path / "runtime"))
+    )
     try:
         with pytest.raises(Exception, match="header"):
             await runtime.create(

@@ -9,14 +9,16 @@ int main(void) {
   CAcrylMicrovmError error = {0};
   char ip[INET6_ADDRSTRLEN];
 
-  assert(acrylmicrovm_socket_address_parse("127.0.0.1:3000", &target, &error) == Ok);
+  assert(acrylmicrovm_socket_address_parse("127.0.0.1:3000", &target, &error) ==
+         Ok);
   assert(target.ss_family == AF_INET);
   const struct sockaddr_in *v4 = (const struct sockaddr_in *)&target;
   assert(ntohs(v4->sin_port) == 3000);
   assert(inet_ntop(AF_INET, &v4->sin_addr, ip, sizeof(ip)) != NULL);
   assert(strcmp(ip, "127.0.0.1") == 0);
 
-  assert(acrylmicrovm_socket_address_parse("[::1]:65535", &target, &error) == Ok);
+  assert(acrylmicrovm_socket_address_parse("[::1]:65535", &target, &error) ==
+         Ok);
   assert(target.ss_family == AF_INET6);
   const struct sockaddr_in6 *v6 = (const struct sockaddr_in6 *)&target;
   assert(ntohs(v6->sin6_port) == 65535);

@@ -226,7 +226,8 @@ static Request list_logins(CAcrylMicrovmRuntime *runtime,
                            CAcrylMicrovmRegistryHandle *registries) {
   Request request = {0};
   CAcrylMicrovmError error = {0};
-  assert(acrylmicrovm_registry_list(registries, on_list, &request, &error) == Ok);
+  assert(acrylmicrovm_registry_list(registries, on_list, &request, &error) ==
+         Ok);
   drain_until_done(runtime, &request.done);
   return request;
 }
@@ -235,32 +236,33 @@ static Request create_login(CAcrylMicrovmRuntime *runtime,
                             CAcrylMicrovmRegistryHandle *registries) {
   Request request = {0};
   CAcrylMicrovmError error = {0};
-  assert(acrylmicrovm_registry_create(registries, "ghcr.io", "acme/", "acme-bot",
-                                 PASSWORD, on_created, &request, &error) == Ok);
+  assert(acrylmicrovm_registry_create(registries, "ghcr.io", "acme/",
+                                      "acme-bot", PASSWORD, on_created,
+                                      &request, &error) == Ok);
   drain_until_done(runtime, &request.done);
   return request;
 }
 
 static Request remove_login(CAcrylMicrovmRuntime *runtime,
-                            CAcrylMicrovmRegistryHandle *registries, const char *id,
-                            const char *expect_in_message) {
+                            CAcrylMicrovmRegistryHandle *registries,
+                            const char *id, const char *expect_in_message) {
   Request request = {.expect_in_message = expect_in_message};
   CAcrylMicrovmError error = {0};
   assert(acrylmicrovm_registry_remove(registries, id, on_removed, &request,
-                                 &error) == Ok);
+                                      &error) == Ok);
   drain_until_done(runtime, &request.done);
   return request;
 }
 
 /* A create refused synchronously for its password: InvalidArgument, with a
  * message that names the argument and holds none of `secret`. */
-static void assert_refused_naming_password(CAcrylMicrovmRegistryHandle *registries,
-                                           const char *password,
-                                           const char *secret) {
+static void
+assert_refused_naming_password(CAcrylMicrovmRegistryHandle *registries,
+                               const char *password, const char *secret) {
   CAcrylMicrovmError error = {0};
   assert(acrylmicrovm_registry_create(registries, "ghcr.io", NULL, "acme-bot",
-                                 password, on_created, NULL,
-                                 &error) == InvalidArgument);
+                                      password, on_created, NULL,
+                                      &error) == InvalidArgument);
   assert(error.code == InvalidArgument);
   assert(error.message != NULL);
   assert(strstr(error.message, "password") != NULL);
@@ -285,8 +287,8 @@ static void test_rest_runtime(void) {
   CAcrylMicrovmRestOptions *options = NULL;
   assert(acrylmicrovm_rest_options_new(base_url, &options, &error) == Ok);
   CAcrylMicrovmRuntime *runtime = NULL;
-  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime, &error) ==
-         Ok);
+  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime,
+                                                    &error) == Ok);
   acrylmicrovm_rest_options_free(options);
   CAcrylMicrovmImageHandle *images = NULL;
   assert(acrylmicrovm_runtime_images(runtime, &images, &error) == Ok);
@@ -315,8 +317,8 @@ static void test_rest_runtime(void) {
   assert_refused_naming_password(registries, NULL, "(null)");
   /* Not UTF-8: a refusal that echoed it would show the password's bytes. */
   assert_refused_naming_password(registries, "hunter2-\xff\xfe", "hunter2");
-  assert(acrylmicrovm_registry_remove(registries, LOGIN_ID, NULL, NULL, &error) ==
-         InvalidArgument);
+  assert(acrylmicrovm_registry_remove(registries, LOGIN_ID, NULL, NULL,
+                                      &error) == InvalidArgument);
   acrylmicrovm_error_free(&error);
   printf("  ok: a NULL or non-UTF-8 password and a NULL callback are refused "
          "before queueing, naming the argument without its bytes\n");
@@ -344,7 +346,8 @@ static void test_local_runtime(void) {
   /* snprintf is bounded and Annex K's snprintf_s is unavailable on glibc. */
   int home_len =
       snprintf( // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
-          home, sizeof(home), "/tmp/acrylmicrovm-c-registries-%ld", (long)getpid());
+          home, sizeof(home), "/tmp/acrylmicrovm-c-registries-%ld",
+          (long)getpid());
   assert(home_len > 0 && (size_t)home_len < sizeof(home));
 
   CAcrylMicrovmError error = {0};
@@ -354,7 +357,8 @@ static void test_local_runtime(void) {
   CAcrylMicrovmImageHandle *images = NULL;
   assert(acrylmicrovm_runtime_images(runtime, &images, &error) == Ok);
   CAcrylMicrovmRegistryHandle *registries = NULL;
-  assert(acrylmicrovm_image_registries(images, &registries, &error) == Unsupported);
+  assert(acrylmicrovm_image_registries(images, &registries, &error) ==
+         Unsupported);
   assert(registries == NULL);
   assert(error.message != NULL &&
          strstr(error.message, "image_registries") != NULL);

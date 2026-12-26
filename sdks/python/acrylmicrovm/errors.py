@@ -6,8 +6,8 @@ Provides a hierarchy of exceptions for different failure modes.
 """
 
 __all__ = [
-    "AlreadyExistsError",
     "AcrylMicrovmError",
+    "AlreadyExistsError",
     "ConfigError",
     "DatabaseError",
     "EngineError",

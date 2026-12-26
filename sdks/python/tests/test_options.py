@@ -48,7 +48,9 @@ class TestBoxOptionsDefaults:
     def test_security_only_advanced_options_leaves_capabilities_unspecified(self):
         """Setting an unrelated advanced option must not implicitly turn
         capabilities into an explicit, empty override."""
-        advanced = acrylmicrovm.AdvancedBoxOptions(security=acrylmicrovm.SecurityOptions())
+        advanced = acrylmicrovm.AdvancedBoxOptions(
+            security=acrylmicrovm.SecurityOptions()
+        )
         assert advanced.capabilities is None
 
     def test_custom_capability_lists_are_preserved(self):
@@ -93,7 +95,9 @@ class TestAutoRemoveBehavior:
 
     async def test_auto_delete_overrides_auto_remove(self, runtime):
         box = await runtime.create(
-            acrylmicrovm.BoxOptions(image="alpine:latest", auto_remove=False, auto_delete=60)
+            acrylmicrovm.BoxOptions(
+                image="alpine:latest", auto_remove=False, auto_delete=60
+            )
         )
         box_id = box.id
         await box.stop()

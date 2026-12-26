@@ -191,7 +191,9 @@ class TestAcrylMicrovmManagementMethods:
 
     @pytest.mark.asyncio
     async def test_removing_a_missing_box_raises_not_found(self, tmp_path):
-        runtime = acrylmicrovm.AcrylMicrovm(acrylmicrovm.Options(home_dir=str(tmp_path)))
+        runtime = acrylmicrovm.AcrylMicrovm(
+            acrylmicrovm.Options(home_dir=str(tmp_path))
+        )
         try:
             with pytest.raises(RuntimeError) as caught:
                 await runtime.remove("no-such-box")
@@ -223,7 +225,9 @@ class TestSyncAcrylMicrovmManagementMethods:
 
     @pytest.mark.parametrize("method", ["list_info", "get_info"])
     def test_async_metadata_method_is_absent(self, cls, method):
-        assert not hasattr(cls, method), f"SyncAcrylMicrovm unexpectedly exposes: {method}"
+        assert not hasattr(cls, method), (
+            f"SyncAcrylMicrovm unexpectedly exposes: {method}"
+        )
 
 
 class TestModuleMetadata:

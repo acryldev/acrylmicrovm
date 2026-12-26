@@ -62,7 +62,9 @@ async def test_fractional_cpus_requests_and_info(kwargs):
     thread.start()
     try:
         runtime = acrylmicrovm.AcrylMicrovm.rest(
-            acrylmicrovm.AcrylMicrovmRestOptions(url=f"http://127.0.0.1:{server.server_port}")
+            acrylmicrovm.AcrylMicrovmRestOptions(
+                url=f"http://127.0.0.1:{server.server_port}"
+            )
         )
         box = await runtime.create(
             acrylmicrovm.BoxOptions("alpine", memory_mib=512, **kwargs)

@@ -301,7 +301,9 @@ class TestSyncAPIEdgeCases:
         """Can create multiple boxes in same runtime."""
         boxes = []
         for i in range(3):
-            box = shared_sync_runtime.create(acrylmicrovm.BoxOptions(image="alpine:latest"))
+            box = shared_sync_runtime.create(
+                acrylmicrovm.BoxOptions(image="alpine:latest")
+            )
             boxes.append(box)
 
         assert len(boxes) == 3

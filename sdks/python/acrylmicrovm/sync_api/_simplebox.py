@@ -15,8 +15,8 @@ from ._agents import SyncAgents
 
 if TYPE_CHECKING:
     from ..acrylmicrovm import TunnelOptions
-    from ._box import SyncBox
     from ._acrylmicrovm import SyncAcrylMicrovm
+    from ._box import SyncBox
 
 logger = logging.getLogger("acrylmicrovm.sync_simplebox")
 

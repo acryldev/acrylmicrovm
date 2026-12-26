@@ -99,12 +99,13 @@ static void test_live_box_namespace(void) {
   CAcrylMicrovmRestOptions *options = NULL;
   assert(acrylmicrovm_rest_options_new(base_url, &options, &error) == Ok);
   CAcrylMicrovmRuntime *runtime = NULL;
-  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime, &error) ==
-         Ok);
+  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime,
+                                                    &error) == Ok);
   acrylmicrovm_rest_options_free(options);
 
   GetRequest request = {0};
-  assert(acrylmicrovm_get(runtime, "agent-box", on_get, &request, &error) == Ok);
+  assert(acrylmicrovm_get(runtime, "agent-box", on_get, &request, &error) ==
+         Ok);
   for (int attempt = 0; attempt < 20 && !request.done; attempt++) {
     assert(acrylmicrovm_runtime_drain(runtime, 500, &error) >= 0);
   }
@@ -138,7 +139,8 @@ static void turn_cb(struct CAgentTurn *turn, const CAcrylMicrovmError *error,
   (void)data;
   callbacks++;
 }
-static void json_cb(const char *json, const CAcrylMicrovmError *error, void *data) {
+static void json_cb(const char *json, const CAcrylMicrovmError *error,
+                    void *data) {
   (void)json;
   (void)error;
   (void)data;
@@ -155,7 +157,7 @@ static void done_cb(const CAcrylMicrovmError *error, void *data) {
     assert(error.code == Unsupported);                                         \
     assert(error.message != NULL);                                             \
     assert(strstr(error.message, operation " is not implemented") != NULL);    \
-    acrylmicrovm_error_free(&error);                                                \
+    acrylmicrovm_error_free(&error);                                           \
   } while (0)
 
 int main(void) {
@@ -175,15 +177,17 @@ int main(void) {
   assert(agents == NULL);
   acrylmicrovm_error_free(&error);
   CHECK_UNIMPLEMENTED(acrylmicrovm_agents_create(NULL, "agent", &create_options,
-                                            agent_cb, NULL, &error),
+                                                 agent_cb, NULL, &error),
                       "agents.create");
-  CHECK_UNIMPLEMENTED(acrylmicrovm_agents_get(NULL, "agent", agent_cb, NULL, &error),
-                      "agents.get");
-  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_close(NULL, NULL, done_cb, NULL, &error),
-                      "agent.close");
   CHECK_UNIMPLEMENTED(
-      acrylmicrovm_agent_send(NULL, "task", &send_options, turn_cb, NULL, &error),
-      "agent.send");
+      acrylmicrovm_agents_get(NULL, "agent", agent_cb, NULL, &error),
+      "agents.get");
+  CHECK_UNIMPLEMENTED(
+      acrylmicrovm_agent_close(NULL, NULL, done_cb, NULL, &error),
+      "agent.close");
+  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_send(NULL, "task", &send_options,
+                                              turn_cb, NULL, &error),
+                      "agent.send");
   CHECK_UNIMPLEMENTED(
       acrylmicrovm_agent_get_turn(NULL, "turn", turn_cb, NULL, &error),
       "agent.get_turn");
@@ -191,30 +195,31 @@ int main(void) {
                       "agent.requests");
   CHECK_UNIMPLEMENTED(
       acrylmicrovm_agent_respond(NULL, "request",
-                            "{\"type\":\"permission\",\"approved\":false}",
-                            NULL, turn_cb, NULL, &error),
+                                 "{\"type\":\"permission\",\"approved\":false}",
+                                 NULL, turn_cb, NULL, &error),
       "agent.respond");
   CHECK_UNIMPLEMENTED(
       acrylmicrovm_agent_turn_wait(NULL, &wait_options, json_cb, NULL, &error),
       "turn.wait");
-  CHECK_UNIMPLEMENTED(
-      acrylmicrovm_agent_turn_steer(NULL, "direction", NULL, json_cb, NULL, &error),
-      "turn.steer");
+  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_turn_steer(NULL, "direction", NULL,
+                                                    json_cb, NULL, &error),
+                      "turn.steer");
   CHECK_UNIMPLEMENTED(
       acrylmicrovm_agent_turn_interrupt(NULL, NULL, done_cb, NULL, &error),
       "turn.interrupt");
   struct CAgentEvents *events = (struct CAgentEvents *)&callbacks;
-  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_events(NULL, &events_options, json_cb, NULL,
-                                           &events, &error),
+  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_events(NULL, &events_options, json_cb,
+                                                NULL, &events, &error),
                       "agent.events");
   assert(events == NULL);
   events = (struct CAgentEvents *)&callbacks;
-  CHECK_UNIMPLEMENTED(
-      acrylmicrovm_agent_turn_events(NULL, NULL, json_cb, NULL, &events, &error),
-      "turn.events");
+  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_turn_events(NULL, NULL, json_cb, NULL,
+                                                     &events, &error),
+                      "turn.events");
   assert(events == NULL);
   char *json = (char *)&callbacks;
-  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_state(NULL, &json, &error), "agent.state");
+  CHECK_UNIMPLEMENTED(acrylmicrovm_agent_state(NULL, &json, &error),
+                      "agent.state");
   assert(json == NULL);
   json = (char *)&callbacks;
   CHECK_UNIMPLEMENTED(acrylmicrovm_agent_config(NULL, &json, &error),

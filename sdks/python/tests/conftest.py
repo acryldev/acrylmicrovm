@@ -22,8 +22,8 @@ import acrylmicrovm
 # missing type, fails collection instead of silently skipping native tests.
 if os.environ.get("ACRYLMICROVM_REQUIRE_NATIVE") == "1":
     from acrylmicrovm.acrylmicrovm import (  # noqa: F401 - imported for the check
-        Box,
         AcrylMicrovm,
+        Box,
         SshAccount,
         SshCaConfig,
         SshConfig,
@@ -76,7 +76,9 @@ def shared_runtime(test_registries):
     This fixture creates a single AcrylMicrovm runtime that is reused across
     the entire test session, avoiding lock contention between tests.
     """
-    rt = acrylmicrovm.AcrylMicrovm(acrylmicrovm.Options(image_registries=test_registries))
+    rt = acrylmicrovm.AcrylMicrovm(
+        acrylmicrovm.Options(image_registries=test_registries)
+    )
     yield rt
     # Runtime cleanup happens when Python garbage collects the object
 

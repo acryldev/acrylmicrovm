@@ -77,7 +77,10 @@ def build_layer_tar() -> bytes:
         add_entry(tf, "escape", tarfile.SYMTYPE, linkname="/tmp", mode=0o777)
         add_entry(tf, "escape/acrylmicrovm_host_escape", tarfile.DIRTYPE, mode=0o755)
         add_entry(
-            tf, "escape/acrylmicrovm_host_escape/pwned.txt", tarfile.REGTYPE, data=payload
+            tf,
+            "escape/acrylmicrovm_host_escape/pwned.txt",
+            tarfile.REGTYPE,
+            data=payload,
         )
         add_entry(
             tf,

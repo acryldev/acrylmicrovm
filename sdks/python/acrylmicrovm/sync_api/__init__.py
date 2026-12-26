@@ -42,9 +42,9 @@ Note:
     Use the async API (CodeBox, SimpleBox) in those cases.
 """
 
+from ._acrylmicrovm import SyncAcrylMicrovm
 from ._agents import SyncAgent, SyncAgents, SyncAgentTurn
 from ._box import SyncBox
-from ._acrylmicrovm import SyncAcrylMicrovm
 from ._checkpoints import SyncCheckpointHandle
 from ._codebox import SyncCodeBox
 from ._domains import SyncDomainHandle

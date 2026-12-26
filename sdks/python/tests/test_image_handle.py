@@ -17,7 +17,8 @@ import pytest_asyncio
 import acrylmicrovm
 
 pytestmark = pytest.mark.skipif(
-    not hasattr(acrylmicrovm, "AcrylMicrovm"), reason="native Rust extension not available"
+    not hasattr(acrylmicrovm, "AcrylMicrovm"),
+    reason="native Rust extension not available",
 )
 
 
@@ -164,7 +165,9 @@ class TestOnARestRuntime:
     @pytest.mark.asyncio
     async def test_get_reads_the_name_and_its_versions(self, catalog):
         url, _ = catalog
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
 
         detail = await runtime.images.get("quay.io/acme/app")
 
@@ -186,7 +189,9 @@ class TestOnARestRuntime:
     @pytest.mark.asyncio
     async def test_usage_reads_count_limit_and_bytes(self, catalog):
         url, _ = catalog
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
 
         usage = await runtime.images.usage()
 
@@ -196,7 +201,9 @@ class TestOnARestRuntime:
     @pytest.mark.asyncio
     async def test_remove_deletes_the_name_as_one_segment(self, catalog):
         url, requests = catalog
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
 
         await runtime.images.remove("quay.io/acme/app")
 
@@ -205,7 +212,9 @@ class TestOnARestRuntime:
     @pytest.mark.asyncio
     async def test_create_alias_posts_the_alias_and_reads_the_image(self, catalog):
         url, requests = catalog
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
 
         detail = await runtime.images.create_alias("quay.io/acme/app", "stable", NEW)
 
@@ -232,7 +241,9 @@ class TestOnARestRuntime:
     @pytest.mark.asyncio
     async def test_delete_alias_removes_only_the_named_binding(self, catalog):
         url, requests = catalog
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         await runtime.images.delete_alias("quay.io/acme/app", "stable")
         assert requests == [
             ("DELETE", "/v1/images/quay.io%2Facme%2Fapp/aliases/stable")

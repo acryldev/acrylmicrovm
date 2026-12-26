@@ -233,7 +233,9 @@ A local runtime raises `UnsupportedError`: pass `image_registries` to
 `acrylmicrovm.Options` instead.
 
 ```python
-runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions.from_env())
+runtime = acrylmicrovm.AcrylMicrovm.rest(
+    acrylmicrovm.AcrylMicrovmRestOptions.from_env()
+)
 
 login = await runtime.images.registries.create(
     registry_host="ghcr.io",

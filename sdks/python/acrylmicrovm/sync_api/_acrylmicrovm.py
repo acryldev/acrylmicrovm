@@ -125,7 +125,9 @@ class SyncAcrylMicrovm:
 
         from ._sync_base import SyncBase
 
-        self._sync_helper = SyncBase(self._acrylmicrovm, self._loop, self._dispatcher_fiber)
+        self._sync_helper = SyncBase(
+            self._acrylmicrovm, self._loop, self._dispatcher_fiber
+        )
 
         # 5. Start dispatcher fiber
         g_self = greenlet.getcurrent()

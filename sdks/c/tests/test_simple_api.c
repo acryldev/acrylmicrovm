@@ -18,9 +18,9 @@ void test_simple_create() {
   CAcrylMicrovmError error = {0};
 
   AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", // image
-                                             2,             // cpus
-                                             512,           // memory_mib
-                                             &box, &error);
+                                                       2,             // cpus
+                                                       512, // memory_mib
+                                                       &box, &error);
 
   assert(code == Ok);
   assert(box != NULL);
@@ -37,10 +37,11 @@ void test_simple_default_resources() {
   CAcrylMicrovmError error = {0};
 
   // Use 0 for default cpus and memory
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19",
-                                             0, // cpus = default
-                                             0, // memory_mib = default
-                                             &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19",
+                              0, // cpus = default
+                              0, // memory_mib = default
+                              &box, &error);
 
   assert(code == Ok);
   assert(box != NULL);
@@ -55,7 +56,8 @@ void test_simple_run_command() {
   CAcrylMicrovmSimple *box;
   CAcrylMicrovmError error = {0};
 
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
   assert(code == Ok);
 
   // Run a simple command
@@ -80,7 +82,8 @@ void test_simple_run_no_args() {
   CAcrylMicrovmSimple *box;
   CAcrylMicrovmError error = {0};
 
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
   assert(code == Ok);
 
   // Run command with no args (NULL, 0)
@@ -101,7 +104,8 @@ void test_simple_run_failure() {
   CAcrylMicrovmSimple *box;
   CAcrylMicrovmError error = {0};
 
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
   assert(code == Ok);
 
   // Run command that will fail
@@ -128,7 +132,8 @@ void test_simple_multiple_commands() {
   CAcrylMicrovmSimple *box;
   CAcrylMicrovmError error = {0};
 
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
   assert(code == Ok);
 
   CAcrylMicrovmExecResult *result;
@@ -165,7 +170,8 @@ void test_simple_result_cleanup() {
   CAcrylMicrovmSimple *box;
   CAcrylMicrovmError error = {0};
 
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
   assert(code == Ok);
 
   CAcrylMicrovmExecResult *result;
@@ -200,7 +206,8 @@ void test_simple_auto_cleanup() {
   CAcrylMicrovmSimple *box;
   CAcrylMicrovmError error = {0};
 
-  AcrylMicrovmErrorCode code = acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_simple_new("alpine:3.19", 0, 0, &box, &error);
   assert(code == Ok);
 
   // Run a command

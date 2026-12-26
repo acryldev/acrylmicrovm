@@ -16,7 +16,8 @@ import pytest_asyncio
 import acrylmicrovm
 
 pytestmark = pytest.mark.skipif(
-    not hasattr(acrylmicrovm, "AcrylMicrovm"), reason="native Rust extension not available"
+    not hasattr(acrylmicrovm, "AcrylMicrovm"),
+    reason="native Rust extension not available",
 )
 
 LOGIN_ID = "0aaa0000-0000-4000-8000-000000000001"
@@ -85,7 +86,9 @@ def server():
 
 
 def registries_on(url):
-    return acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url)).images.registries
+    return acrylmicrovm.AcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    ).images.registries
 
 
 class TestOnARestRuntime:

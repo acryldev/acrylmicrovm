@@ -73,7 +73,9 @@ class TestNetworkSpec:
 
     def test_legacy_mode_defaults_to_enabled_without_outbound(self):
         """An unset spec meant "enabled, unrestricted" before the split."""
-        spec = acrylmicrovm.NetworkSpec(inbound=acrylmicrovm.InboundNetworkSpec(mode="disabled"))
+        spec = acrylmicrovm.NetworkSpec(
+            inbound=acrylmicrovm.InboundNetworkSpec(mode="disabled")
+        )
 
         assert spec.mode == "enabled"
         assert spec.allow_net == []

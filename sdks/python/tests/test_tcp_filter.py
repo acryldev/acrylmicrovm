@@ -42,7 +42,9 @@ def enabled_network(*allow_net: str):
 
 
 def disabled_network():
-    return acrylmicrovm.NetworkSpec(outbound=acrylmicrovm.OutboundNetworkSpec(mode="disabled"))
+    return acrylmicrovm.NetworkSpec(
+        outbound=acrylmicrovm.OutboundNetworkSpec(mode="disabled")
+    )
 
 
 @dataclass(frozen=True)

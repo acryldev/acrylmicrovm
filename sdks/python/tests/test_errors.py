@@ -179,7 +179,12 @@ class TestErrorExports:
 
     def test_errors_from_errors_module(self):
         """Test that errors can be imported from errors module."""
-        from acrylmicrovm.errors import AcrylMicrovmError, ExecError, ParseError, TimeoutError
+        from acrylmicrovm.errors import (
+            AcrylMicrovmError,
+            ExecError,
+            ParseError,
+            TimeoutError,
+        )
 
         assert AcrylMicrovmError is not None
         assert ExecError is not None

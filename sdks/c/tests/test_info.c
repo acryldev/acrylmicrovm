@@ -113,14 +113,16 @@ static pid_t start_info_server(uint16_t *port) {
   return child;
 }
 
-static void on_get(CBoxHandle *box, CAcrylMicrovmError *error, void *user_data) {
+static void on_get(CBoxHandle *box, CAcrylMicrovmError *error,
+                   void *user_data) {
   GetRequest *request = user_data;
   request->box = box;
   request->error_code = error->code;
   request->done = 1;
 }
 
-static void on_info(CBoxInfo *info, CAcrylMicrovmError *error, void *user_data) {
+static void on_info(CBoxInfo *info, CAcrylMicrovmError *error,
+                    void *user_data) {
   InfoRequest *request = user_data;
   request->error_code = error->code;
   if (info != NULL) {
@@ -163,8 +165,8 @@ int main(void) {
   assert(acrylmicrovm_rest_options_new(base_url, &options, &error) == Ok);
 
   CAcrylMicrovmRuntime *runtime = NULL;
-  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime, &error) ==
-         Ok);
+  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime,
+                                                    &error) == Ok);
   acrylmicrovm_rest_options_free(options);
 
   GetRequest get_request = {0};
@@ -175,8 +177,8 @@ int main(void) {
   assert(get_request.box != NULL);
 
   InfoRequest info_request = {0};
-  assert(acrylmicrovm_box_info(get_request.box, on_info, &info_request, &error) ==
-         Ok);
+  assert(acrylmicrovm_box_info(get_request.box, on_info, &info_request,
+                               &error) == Ok);
   assert(!info_request.done);
   drain_until_done(runtime, &info_request.done);
   assert(info_request.error_code == Ok);
@@ -191,6 +193,7 @@ int main(void) {
   assert(WIFEXITED(server_status));
   assert(WEXITSTATUS(server_status) == 0);
 
-  printf("acrylmicrovm_box_info callback was dispatched with current metadata\n");
+  printf(
+      "acrylmicrovm_box_info callback was dispatched with current metadata\n");
   return 0;
 }

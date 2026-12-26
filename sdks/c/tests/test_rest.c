@@ -86,7 +86,8 @@ static void test_rest_credential_and_prefix(void) {
   assert(code == Ok);
   assert(cred != NULL);
 
-  code = acrylmicrovm_rest_options_new("https://api.example.com", &opts, &error);
+  code =
+      acrylmicrovm_rest_options_new("https://api.example.com", &opts, &error);
   assert(code == Ok);
   assert(opts != NULL);
 

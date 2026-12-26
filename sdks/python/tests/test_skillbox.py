@@ -264,7 +264,9 @@ class TestSkillBoxValidation:
 
     def test_skills_default_empty_list(self, shared_sync_runtime):
         """Test that skills defaults to empty list."""
-        box = acrylmicrovm.SkillBox(oauth_token="test-token", runtime=shared_sync_runtime)
+        box = acrylmicrovm.SkillBox(
+            oauth_token="test-token", runtime=shared_sync_runtime
+        )
         assert box._skills == []
 
     def test_skills_stored_correctly(self, shared_sync_runtime):
@@ -277,7 +279,9 @@ class TestSkillBoxValidation:
 
     def test_default_auto_remove_true(self, shared_sync_runtime):
         """Test that auto_remove defaults to True for automatic cleanup."""
-        box = acrylmicrovm.SkillBox(oauth_token="test-token", runtime=shared_sync_runtime)
+        box = acrylmicrovm.SkillBox(
+            oauth_token="test-token", runtime=shared_sync_runtime
+        )
         assert box._box_options.auto_remove is True
         assert box._name == "skill-box"
 

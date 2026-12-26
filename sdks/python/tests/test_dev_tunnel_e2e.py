@@ -174,7 +174,9 @@ async def _binary_round_trip(box, port: int, connection_index: int) -> None:
             await asyncio.sleep(0.25)
     payload = _binary_payload(connection_index)
     digest = hashlib.sha256(payload).hexdigest().encode()
-    trailer = b"ACRYLMICROVM-DIGEST " + str(len(payload)).encode() + b" " + digest + b"\n"
+    trailer = (
+        b"ACRYLMICROVM-DIGEST " + str(len(payload)).encode() + b" " + digest + b"\n"
+    )
     chunk_sizes = (1, 7, 31, 257, 4093, 16384, 65521)
 
     async def send() -> None:
@@ -208,7 +210,9 @@ async def _binary_round_trip(box, port: int, connection_index: int) -> None:
 
 async def _wait_for_binary_server(box, port: int) -> None:
     loop = asyncio.get_running_loop()
-    expected = b"ACRYLMICROVM-DIGEST 0 " + hashlib.sha256(b"").hexdigest().encode() + b"\n"
+    expected = (
+        b"ACRYLMICROVM-DIGEST 0 " + hashlib.sha256(b"").hexdigest().encode() + b"\n"
+    )
     deadline = loop.time() + 20
     last_error = "no connection attempt completed"
     while loop.time() < deadline:
@@ -318,7 +322,7 @@ async def test_local_box_tunnel_binary_integrity(shared_runtime):
 
 @pytest.mark.e2e
 async def test_dev_cloud_tunnel_uri_and_one_shot_connects():
-    from acrylmicrovm import ApiKeyCredential, AcrylMicrovm, AcrylMicrovmRestOptions
+    from acrylmicrovm import AcrylMicrovm, AcrylMicrovmRestOptions, ApiKeyCredential
 
     api_key = _required_env("ACRYLMICROVM_API_KEY")
     box_id = _required_env("ACRYLMICROVM_E2E_BOX_ID")
@@ -346,7 +350,7 @@ async def test_dev_cloud_tunnel_uri_and_one_shot_connects():
 
 @pytest.mark.e2e
 async def test_dev_cloud_tunnel_binary_integrity():
-    from acrylmicrovm import ApiKeyCredential, AcrylMicrovm, AcrylMicrovmRestOptions
+    from acrylmicrovm import AcrylMicrovm, AcrylMicrovmRestOptions, ApiKeyCredential
 
     api_key = _required_env("ACRYLMICROVM_API_KEY")
     box_id = _required_env("ACRYLMICROVM_E2E_BOX_ID")

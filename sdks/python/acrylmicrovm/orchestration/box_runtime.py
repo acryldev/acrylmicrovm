@@ -62,7 +62,9 @@ class ManagedBox:
         site_packages = (
             f"/usr/local/lib/python{self._runtime._python_version}/site-packages"
         )
-        sdk_file = files("acrylmicrovm.orchestration.guest").joinpath("acrylmicrovm_runtime.py")
+        sdk_file = files("acrylmicrovm.orchestration.guest").joinpath(
+            "acrylmicrovm_runtime.py"
+        )
         with as_file(sdk_file) as path:
             await self._box.copy_in(str(path), site_packages)
 

@@ -1,7 +1,7 @@
 // Modified by ACRYL, 2026
 /**
- * ACRYL microVMs C SDK - image get, remove, usage and alias creation/deletion through
- * the image handle.
+ * ACRYL microVMs C SDK - image get, remove, usage and alias creation/deletion
+ * through the image handle.
  *
  * Unit-level (no VM): a local runtime on an empty home answers from its
  * empty cache, and a REST runtime is pointed at a loopback server forked
@@ -293,11 +293,13 @@ static void on_removed(CAcrylMicrovmError *error, void *user_data) {
   record(user_data, error);
 }
 
-static Request get_image(CAcrylMicrovmRuntime *runtime, CAcrylMicrovmImageHandle *images,
-                         const char *name, const char *expect_in_message) {
+static Request get_image(CAcrylMicrovmRuntime *runtime,
+                         CAcrylMicrovmImageHandle *images, const char *name,
+                         const char *expect_in_message) {
   Request request = {.expect_in_message = expect_in_message};
   CAcrylMicrovmError error = {0};
-  assert(acrylmicrovm_image_get(images, name, on_detail, &request, &error) == Ok);
+  assert(acrylmicrovm_image_get(images, name, on_detail, &request, &error) ==
+         Ok);
   drain_until_done(runtime, &request.done);
   return request;
 }
@@ -307,8 +309,8 @@ static Request remove_image(CAcrylMicrovmRuntime *runtime,
                             const char *expect_in_message) {
   Request request = {.expect_in_message = expect_in_message};
   CAcrylMicrovmError error = {0};
-  assert(acrylmicrovm_image_remove(images, name, on_removed, &request, &error) ==
-         Ok);
+  assert(acrylmicrovm_image_remove(images, name, on_removed, &request,
+                                   &error) == Ok);
   drain_until_done(runtime, &request.done);
   return request;
 }
@@ -327,8 +329,8 @@ static Request create_alias(CAcrylMicrovmRuntime *runtime,
   Request request = {0};
   CAcrylMicrovmError error = {0};
   assert(acrylmicrovm_image_create_alias(images, "quay.io/acme/app", "stable",
-                                    NEW_DIGEST, on_created, &request,
-                                    &error) == Ok);
+                                         NEW_DIGEST, on_created, &request,
+                                         &error) == Ok);
   drain_until_done(runtime, &request.done);
   return request;
 }
@@ -358,8 +360,8 @@ static void test_rest_catalog(void) {
   CAcrylMicrovmRestOptions *options = NULL;
   assert(acrylmicrovm_rest_options_new(base_url, &options, &error) == Ok);
   CAcrylMicrovmRuntime *runtime = NULL;
-  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime, &error) ==
-         Ok);
+  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime,
+                                                    &error) == Ok);
   acrylmicrovm_rest_options_free(options);
   CAcrylMicrovmImageHandle *images = images_of(runtime);
 
@@ -374,7 +376,7 @@ static void test_rest_catalog(void) {
 
   Request deleted = {0};
   assert(acrylmicrovm_image_delete_alias(images, "quay.io/acme/app", "stable",
-                                    on_removed, &deleted, &error) == Ok);
+                                         on_removed, &deleted, &error) == Ok);
   drain_until_done(runtime, &deleted.done);
   assert(deleted.code == Ok);
 
@@ -434,12 +436,12 @@ static void test_local_cache(void) {
   assert(acrylmicrovm_image_get(images, NULL, on_detail, NULL, &error) ==
          InvalidArgument);
   acrylmicrovm_error_free(&error);
-  assert(acrylmicrovm_image_remove(images, "quay.io/acme/app", NULL, NULL, &error) ==
-         InvalidArgument);
+  assert(acrylmicrovm_image_remove(images, "quay.io/acme/app", NULL, NULL,
+                                   &error) == InvalidArgument);
   acrylmicrovm_error_free(&error);
   assert(acrylmicrovm_image_create_alias(images, "quay.io/acme/app", NULL,
-                                    NEW_DIGEST, on_created, NULL,
-                                    &error) == InvalidArgument);
+                                         NEW_DIGEST, on_created, NULL,
+                                         &error) == InvalidArgument);
   acrylmicrovm_error_free(&error);
   printf("  ok: a NULL name, tag or callback is refused before queueing\n");
 

@@ -69,7 +69,8 @@ static void copy_str(char *dst, size_t cap, const char *src) {
   dst[used] = '\0';
 }
 
-static void on_ssh(CSshStatus *status, CAcrylMicrovmError *error, void *user_data) {
+static void on_ssh(CSshStatus *status, CAcrylMicrovmError *error,
+                   void *user_data) {
   Seen *seen = user_data;
   seen->code = error->code;
   copy_str(seen->message, sizeof(seen->message), error->message);
@@ -98,7 +99,8 @@ typedef struct BoxSeen {
   CBoxHandle *box;
 } BoxSeen;
 
-static void on_box(CBoxHandle *box, CAcrylMicrovmError *error, void *user_data) {
+static void on_box(CBoxHandle *box, CAcrylMicrovmError *error,
+                   void *user_data) {
   BoxSeen *seen = user_data;
   seen->code = error->code;
   copy_str(seen->message, sizeof(seen->message), error->message);
@@ -140,7 +142,8 @@ typedef struct InfoSeen {
   char status[32];
 } InfoSeen;
 
-static void on_info(CBoxInfo *info, CAcrylMicrovmError *error, void *user_data) {
+static void on_info(CBoxInfo *info, CAcrylMicrovmError *error,
+                    void *user_data) {
   InfoSeen *seen = user_data;
   seen->code = error->code;
   copy_str(seen->message, sizeof(seen->message), error->message);
@@ -154,8 +157,8 @@ static void on_info(CBoxInfo *info, CAcrylMicrovmError *error, void *user_data) 
 }
 
 /* Reads a box's info and asserts the VM never started for it. */
-static void assert_box_never_started(CAcrylMicrovmRuntime *runtime, CBoxHandle *box,
-                                     const char *what) {
+static void assert_box_never_started(CAcrylMicrovmRuntime *runtime,
+                                     CBoxHandle *box, const char *what) {
   InfoSeen seen = {0};
   CAcrylMicrovmError error = {0};
   if (acrylmicrovm_box_info(box, on_info, &seen, &error) != Ok) {
@@ -377,7 +380,8 @@ int main(void) {
   printf("keys ready, building runtime\n");
   CAcrylMicrovmError error = {0};
   CAcrylMicrovmRuntime *runtime = NULL;
-  assert(acrylmicrovm_runtime_new(home_dir, registries, 4, &runtime, &error) == Ok);
+  assert(acrylmicrovm_runtime_new(home_dir, registries, 4, &runtime, &error) ==
+         Ok);
   acrylmicrovm_error_free(&error);
   printf("runtime ready, creating box A\n");
 

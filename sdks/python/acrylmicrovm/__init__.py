@@ -11,12 +11,12 @@ import warnings
 try:
     from .acrylmicrovm import (
         AccessToken,
+        AcrylMicrovm,
+        AcrylMicrovmRestOptions,
         AdvancedBoxOptions,
         ApiKeyCredential,
         Box,
         BoxInfo,
-        AcrylMicrovm,
-        AcrylMicrovmRestOptions,
         BoxMetrics,
         BoxOptions,
         BoxStateInfo,
@@ -254,11 +254,11 @@ except ImportError:
 # Requires greenlet: pip install acrylmicrovm[sync]
 try:
     from .sync_api import (  # noqa: F401
+        SyncAcrylMicrovm,
         SyncAgent,
         SyncAgents,
         SyncAgentTurn,
         SyncBox,
-        SyncAcrylMicrovm,
         SyncCheckpointHandle,
         SyncCodeBox,
         SyncExecStderr,
@@ -276,11 +276,11 @@ try:
 
     __all__.extend(
         [
+            "SyncAcrylMicrovm",
             "SyncAgent",
             "SyncAgentTurn",
             "SyncAgents",
             "SyncBox",
-            "SyncAcrylMicrovm",
             "SyncCheckpointHandle",
             "SyncCodeBox",
             "SyncExecStderr",

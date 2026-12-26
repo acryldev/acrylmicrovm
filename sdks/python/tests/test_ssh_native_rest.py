@@ -157,7 +157,9 @@ class TestAsyncSshOverRest:
         if assign_back != "none":
             config.accounts = accounts
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         await box.ssh.configure(config)
 
@@ -201,7 +203,9 @@ class TestAsyncSshOverRest:
         replies[("GET", f"/v1/boxes/{BOX_ID}")] = (200, BOX)
         replies[("POST", f"/v1/boxes/{BOX_ID}/ssh")] = (200, SSH_STATUS)
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         status = await box.ssh.configure(_native_config())
 
@@ -232,7 +236,9 @@ class TestAsyncSshOverRest:
         _, replies, requests = server
         replies[("GET", f"/v1/boxes/{BOX_ID}/ssh")] = (200, SSH_STATUS)
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         status = await box.ssh.status()
 
@@ -255,7 +261,9 @@ class TestAsyncSshOverRest:
         _, replies, requests = server
         path = f"/v1/boxes/{BOX_ID}/ssh/enable"
         replies[("POST", path)] = (200, SSH_STATUS)
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         status = await box.ssh.enable()
         assert status.enabled is True
@@ -272,7 +280,9 @@ class TestAsyncSshOverRest:
         disabled = {**SSH_STATUS, "enabled": False}
         replies[("DELETE", f"/v1/boxes/{BOX_ID}/ssh")] = (200, disabled)
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         status = await box.ssh.disable()
 
@@ -296,7 +306,9 @@ class TestAsyncSshErrorsKeepTheirClass:
             {"error": {"code": "invalid_argument", "message": "host key rejected"}},
         )
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         with pytest.raises(acrylmicrovm.InvalidArgumentError) as caught:
             await box.ssh.configure(_native_config())
@@ -318,7 +330,9 @@ class TestAsyncSshErrorsKeepTheirClass:
             {"error": {"code": "not_found", "message": "no ssh listener"}},
         )
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         with pytest.raises(acrylmicrovm.NotFoundError) as caught:
             await box.ssh.status()
@@ -340,7 +354,9 @@ class TestAsyncSshErrorsKeepTheirClass:
             {"error": {"code": "invalid_state", "message": "box is spent"}},
         )
 
-        runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+        runtime = acrylmicrovm.AcrylMicrovm.rest(
+            acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+        )
         box = await runtime.get(BOX_ID)
         with pytest.raises(acrylmicrovm.InvalidStateError) as caught:
             await box.ssh.disable()
@@ -454,13 +470,17 @@ def _import_conftest_under_gate(shadow_acrylmicrovm, tmp_path, gate=True):
 
 
 class TestRequireNativeGate:
-    def test_an_absent_extension_fails_the_run(self, extensionless_acrylmicrovm, tmp_path):
+    def test_an_absent_extension_fails_the_run(
+        self, extensionless_acrylmicrovm, tmp_path
+    ):
         result = _import_conftest_under_gate(extensionless_acrylmicrovm, tmp_path)
 
         assert result.returncode != 0
         assert "acrylmicrovm.acrylmicrovm" in result.stdout + result.stderr
 
-    def test_a_broken_extension_fails_the_run(self, extensionless_acrylmicrovm, tmp_path):
+    def test_a_broken_extension_fails_the_run(
+        self, extensionless_acrylmicrovm, tmp_path
+    ):
         (extensionless_acrylmicrovm / "acrylmicrovm.py").write_text(
             "raise ImportError('native stand-in rejected this interpreter')\n"
         )
@@ -475,7 +495,9 @@ class TestRequireNativeGate:
     def test_an_extension_without_ssh_types_fails_the_run(
         self, extensionless_acrylmicrovm, tmp_path
     ):
-        (extensionless_acrylmicrovm / "acrylmicrovm.py").write_text("AcrylMicrovm = Box = object\n")
+        (extensionless_acrylmicrovm / "acrylmicrovm.py").write_text(
+            "AcrylMicrovm = Box = object\n"
+        )
 
         result = _import_conftest_under_gate(extensionless_acrylmicrovm, tmp_path)
 

@@ -59,7 +59,9 @@ async def test_checkpoint_rejects_explicit_defaults(checkpoint_server, overrides
         overrides = {"advanced": acrylmicrovm.AdvancedBoxOptions(privileged=False)}
     if overrides.get("network") == "default":
         overrides = {"network": acrylmicrovm.NetworkSpec(mode="enabled")}
-    runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+    runtime = acrylmicrovm.AcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    )
     with pytest.raises(acrylmicrovm.InvalidArgumentError):
         await runtime.create(acrylmicrovm.BoxOptions(checkpoint="base", **overrides))
     assert requests == []
@@ -72,7 +74,9 @@ async def test_checkpoint_rejects_mutated_empty_collections(checkpoint_server, f
     url, requests = checkpoint_server
     options = acrylmicrovm.BoxOptions(checkpoint="base")
     setattr(options, field, [])
-    runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+    runtime = acrylmicrovm.AcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    )
     with pytest.raises(acrylmicrovm.InvalidArgumentError):
         await runtime.create(options)
     assert requests == []
@@ -126,7 +130,9 @@ def checkpoint_server():
 @pytest.mark.asyncio
 async def test_checkpoint_native_rest_management_and_box_creation(checkpoint_server):
     url, requests = checkpoint_server
-    runtime = acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url))
+    runtime = acrylmicrovm.AcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    )
     checkpoints = runtime.checkpoints
     captured = await checkpoints.create("source-1", "base")
     assert isinstance(captured, acrylmicrovm.CheckpointInfo)
@@ -178,7 +184,9 @@ async def test_checkpoint_native_rest_management_and_box_creation(checkpoint_ser
 
 def test_checkpoint_sync_bridge_returns_managed_box_handles(checkpoint_server):
     url, requests = checkpoint_server
-    with acrylmicrovm.SyncAcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url)) as runtime:
+    with acrylmicrovm.SyncAcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    ) as runtime:
         assert runtime.checkpoints.list()[0].id == "checkpoint-1"
         target = runtime.create(
             acrylmicrovm.BoxOptions(checkpoint="checkpoint-1"), name="worker"

@@ -106,7 +106,8 @@ static void record(Seen *seen, const CAcrylMicrovmError *error) {
   copy_str(seen->message, sizeof(seen->message), error->message);
 }
 
-static void on_ssh(CSshStatus *status, CAcrylMicrovmError *error, void *user_data) {
+static void on_ssh(CSshStatus *status, CAcrylMicrovmError *error,
+                   void *user_data) {
   Seen *seen = user_data;
   record(seen, error);
   if (status != NULL) {
@@ -123,7 +124,8 @@ static void on_ssh(CSshStatus *status, CAcrylMicrovmError *error, void *user_dat
   seen->done = 1;
 }
 
-static void on_box(CBoxHandle *box, CAcrylMicrovmError *error, void *user_data) {
+static void on_box(CBoxHandle *box, CAcrylMicrovmError *error,
+                   void *user_data) {
   BoxSeen *seen = user_data;
   seen->code = error->code;
   seen->box = box;
@@ -270,7 +272,8 @@ static Seen configure(CAcrylMicrovmRuntime *runtime, CBoxHandle *box,
                       const char *json) {
   Seen seen = {0};
   CAcrylMicrovmError error = {0};
-  assert(acrylmicrovm_box_ssh_configure(box, json, on_ssh, &seen, &error) == Ok);
+  assert(acrylmicrovm_box_ssh_configure(box, json, on_ssh, &seen, &error) ==
+         Ok);
   acrylmicrovm_error_free(&error);
   drain_until_done(runtime, &seen.done);
   return seen;
@@ -320,8 +323,8 @@ static void test_rest_ssh_lifecycle(void) {
   CAcrylMicrovmRestOptions *options = NULL;
   assert(acrylmicrovm_rest_options_new(base_url, &options, &error) == Ok);
   CAcrylMicrovmRuntime *runtime = NULL;
-  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime, &error) ==
-         Ok);
+  assert(acrylmicrovm_rest_runtime_new_with_options(options, &runtime,
+                                                    &error) == Ok);
   acrylmicrovm_rest_options_free(options);
   CBoxHandle *box = attach_box(runtime);
 
@@ -371,8 +374,8 @@ static void test_argument_validation(void) {
   CAcrylMicrovmError error = {0};
   Seen seen = {0};
 
-  assert(acrylmicrovm_box_ssh_configure(NULL, CONFIG_JSON, on_ssh, &seen, &error) ==
-         InvalidArgument);
+  assert(acrylmicrovm_box_ssh_configure(NULL, CONFIG_JSON, on_ssh, &seen,
+                                        &error) == InvalidArgument);
   assert(error.code == InvalidArgument);
   acrylmicrovm_error_free(&error);
   assert(acrylmicrovm_box_ssh_status(NULL, on_ssh, &seen, &error) ==
@@ -388,12 +391,14 @@ static void test_argument_validation(void) {
   acrylmicrovm_error_free(&error);
   printf("  ok: a null config body is refused before queueing\n");
 
-  assert(acrylmicrovm_box_ssh_configure(NULL, CONFIG_JSON, NULL, &seen, &error) ==
+  assert(acrylmicrovm_box_ssh_configure(NULL, CONFIG_JSON, NULL, &seen,
+                                        &error) == InvalidArgument);
+  acrylmicrovm_error_free(&error);
+  assert(acrylmicrovm_box_ssh_status(NULL, NULL, &seen, &error) ==
          InvalidArgument);
   acrylmicrovm_error_free(&error);
-  assert(acrylmicrovm_box_ssh_status(NULL, NULL, &seen, &error) == InvalidArgument);
-  acrylmicrovm_error_free(&error);
-  assert(acrylmicrovm_box_ssh_disable(NULL, NULL, &seen, &error) == InvalidArgument);
+  assert(acrylmicrovm_box_ssh_disable(NULL, NULL, &seen, &error) ==
+         InvalidArgument);
   acrylmicrovm_error_free(&error);
   printf("  ok: a null callback is refused without invoking it\n");
 
@@ -408,7 +413,7 @@ static void test_argument_validation(void) {
        idx++) {
     CAcrylMicrovmError bad = {0};
     assert(acrylmicrovm_box_ssh_configure(NULL, bad_bodies[idx], on_ssh, &seen,
-                                     &bad) == InvalidArgument);
+                                          &bad) == InvalidArgument);
     assert(bad.message != NULL);
     assert(strcmp(bad.message, "invalid argument: invalid SSH configuration") ==
            0);

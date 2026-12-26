@@ -16,7 +16,8 @@ import pytest_asyncio
 import acrylmicrovm
 
 pytestmark = pytest.mark.skipif(
-    not hasattr(acrylmicrovm, "AcrylMicrovm"), reason="native Rust extension not available"
+    not hasattr(acrylmicrovm, "AcrylMicrovm"),
+    reason="native Rust extension not available",
 )
 
 BOUND = {
@@ -86,7 +87,9 @@ def server():
 
 
 def domains_on(url):
-    return acrylmicrovm.AcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url)).domains
+    return acrylmicrovm.AcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    ).domains
 
 
 @pytest.mark.asyncio
@@ -186,7 +189,9 @@ async def test_unbind_deletes_the_target(server):
 def test_sync_unbind_returns_empty_tuple_and_raises_on_failure(server):
     url, replies, requests = server
     replies[("DELETE", "/v1/domains/demo1.app.test/target")] = (204, None)
-    with acrylmicrovm.SyncAcrylMicrovm.rest(acrylmicrovm.AcrylMicrovmRestOptions(url=url)) as runtime:
+    with acrylmicrovm.SyncAcrylMicrovm.rest(
+        acrylmicrovm.AcrylMicrovmRestOptions(url=url)
+    ) as runtime:
         assert runtime.domains.unbind("demo1.app.test") == ()
         with pytest.raises(acrylmicrovm.InvalidArgumentError):
             runtime.domains.unbind("demo1")

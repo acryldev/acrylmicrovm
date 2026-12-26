@@ -19,7 +19,11 @@ import pytest
 import pytest_asyncio
 
 import acrylmicrovm
-from acrylmicrovm.errors import AcrylMicrovmError, InvalidArgumentError, InvalidStateError
+from acrylmicrovm.errors import (
+    AcrylMicrovmError,
+    InvalidArgumentError,
+    InvalidStateError,
+)
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
 
@@ -119,7 +123,9 @@ async def test_ssh_journey(runtime, tmp_path):
         # does not echo the submitted key material.
         with pytest.raises(InvalidArgumentError) as excinfo:
             await box.ssh.configure(
-                acrylmicrovm.SshConfig(listen_address=LISTEN, host_private_key=LEAKING_KEY)
+                acrylmicrovm.SshConfig(
+                    listen_address=LISTEN, host_private_key=LEAKING_KEY
+                )
             )
         assert "LEAKCHECK" not in str(excinfo.value)
         intact = await box.ssh.status()

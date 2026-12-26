@@ -40,7 +40,8 @@ static CAcrylMicrovmRuntime *new_runtime(void) {
   return rt;
 }
 
-static void assert_null_cb_rejected(AcrylMicrovmErrorCode code, CAcrylMicrovmError *err,
+static void assert_null_cb_rejected(AcrylMicrovmErrorCode code,
+                                    CAcrylMicrovmError *err,
                                     const char *which) {
   if (code != InvalidArgument) {
     printf("%s: expected InvalidArgument (5), got code=%d msg=%s\n", which,
@@ -59,19 +60,22 @@ static void assert_null_cb_rejected(AcrylMicrovmErrorCode code, CAcrylMicrovmErr
 static void test_create_box_null_cb(CAcrylMicrovmRuntime *rt) {
   CAcrylMicrovmOptions *opts = NULL;
   CAcrylMicrovmError err = (CAcrylMicrovmError){0};
-  AcrylMicrovmErrorCode oc = acrylmicrovm_options_new("alpine:latest", &opts, &err);
+  AcrylMicrovmErrorCode oc =
+      acrylmicrovm_options_new("alpine:latest", &opts, &err);
   assert(oc == Ok);
 
   const char *hosts[] = {"example.com"};
-  acrylmicrovm_options_add_secret(opts, "legacy", "value", "${LEGACY}", hosts, 1);
+  acrylmicrovm_options_add_secret(opts, "legacy", "value", "${LEGACY}", hosts,
+                                  1);
   const char *header_names[] = {"X-Api-Key"};
   const char *header_templates[] = {"{value}"};
-  acrylmicrovm_options_add_secret_with_headers(opts, "custom", "value", "${CUSTOM}",
-                                          hosts, 1, header_names,
-                                          header_templates, 1);
+  acrylmicrovm_options_add_secret_with_headers(
+      opts, "custom", "value", "${CUSTOM}", hosts, 1, header_names,
+      header_templates, 1);
 
   err = (CAcrylMicrovmError){0};
-  AcrylMicrovmErrorCode code = acrylmicrovm_create_box(rt, opts, NULL, NULL, &err);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_create_box(rt, opts, NULL, NULL, &err);
   assert_null_cb_rejected(code, &err, "acrylmicrovm_create_box(cb=NULL)");
 
   /* opts is only consumed by acrylmicrovm_create_box on success — free here. */
@@ -80,7 +84,8 @@ static void test_create_box_null_cb(CAcrylMicrovmRuntime *rt) {
 
 static void test_runtime_metrics_null_cb(CAcrylMicrovmRuntime *rt) {
   CAcrylMicrovmError err = (CAcrylMicrovmError){0};
-  AcrylMicrovmErrorCode code = acrylmicrovm_runtime_metrics(rt, NULL, NULL, &err);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_runtime_metrics(rt, NULL, NULL, &err);
   assert_null_cb_rejected(code, &err, "acrylmicrovm_runtime_metrics(cb=NULL)");
 }
 
@@ -92,7 +97,8 @@ static void test_list_info_null_cb(CAcrylMicrovmRuntime *rt) {
 
 static void test_runtime_shutdown_null_cb(CAcrylMicrovmRuntime *rt) {
   CAcrylMicrovmError err = (CAcrylMicrovmError){0};
-  AcrylMicrovmErrorCode code = acrylmicrovm_runtime_shutdown(rt, 0, NULL, NULL, &err);
+  AcrylMicrovmErrorCode code =
+      acrylmicrovm_runtime_shutdown(rt, 0, NULL, NULL, &err);
   assert_null_cb_rejected(code, &err, "acrylmicrovm_runtime_shutdown(cb=NULL)");
 }
 

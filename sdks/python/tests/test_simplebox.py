@@ -12,7 +12,9 @@ pytestmark = [pytest.mark.integration, pytest.mark.asyncio]
 
 async def test_simplebox_metrics(shared_runtime):
     """Async SimpleBox exposes box metrics like SyncSimpleBox."""
-    async with acrylmicrovm.SimpleBox(image="alpine:latest", runtime=shared_runtime) as box:
+    async with acrylmicrovm.SimpleBox(
+        image="alpine:latest", runtime=shared_runtime
+    ) as box:
         await box.exec("echo", "test")
         metrics = await box.metrics()
         assert metrics is not None
@@ -21,6 +23,8 @@ async def test_simplebox_metrics(shared_runtime):
 
 async def test_simplebox_info_is_awaitable(shared_runtime):
     """Async SimpleBox resolves box metadata through its native handle."""
-    async with acrylmicrovm.SimpleBox(image="alpine:latest", runtime=shared_runtime) as box:
+    async with acrylmicrovm.SimpleBox(
+        image="alpine:latest", runtime=shared_runtime
+    ) as box:
         info = await box.info()
         assert info.id == box.id

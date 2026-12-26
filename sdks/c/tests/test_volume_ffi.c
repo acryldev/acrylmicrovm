@@ -5,10 +5,12 @@
  * Covers the three ABI breaks recorded in the README migration guide, from a
  * real C consumer rather than from Rust:
  *
- *   1. `acrylmicrovm_options_add_volume` split into `acrylmicrovm_options_add_bind_mount`
- *      (a path on this machine) and `acrylmicrovm_options_add_managed_volume`
- *      (a server-side volume, by id or name).
- *   2. `acrylmicrovm_volume_create` gained a `const char *name` second parameter.
+ *   1. `acrylmicrovm_options_add_volume` split into
+ * `acrylmicrovm_options_add_bind_mount` (a path on this machine) and
+ * `acrylmicrovm_options_add_managed_volume` (a server-side volume, by id or
+ * name).
+ *   2. `acrylmicrovm_volume_create` gained a `const char *name` second
+ * parameter.
  *   3. `CVolumeInfo` gained a `name` member, changing the struct layout.
  *
  * Compiling this file is itself most of the test: a consumer built against the
@@ -21,8 +23,8 @@
 #include <stddef.h>
 #include <stdio.h>
 
-static void on_volume_created(struct CVolumeInfo *info, CAcrylMicrovmError *error,
-                              void *user_data) {
+static void on_volume_created(struct CVolumeInfo *info,
+                              CAcrylMicrovmError *error, void *user_data) {
   (void)info;
   (void)error;
   (void)user_data;
@@ -56,8 +58,8 @@ static void test_mount_origin_entrypoints(void) {
 static void test_volume_create_rejects_null_handle(void) {
   CAcrylMicrovmError error = {0};
 
-  enum AcrylMicrovmErrorCode named =
-      acrylmicrovm_volume_create(NULL, "my-data", on_volume_created, NULL, &error);
+  enum AcrylMicrovmErrorCode named = acrylmicrovm_volume_create(
+      NULL, "my-data", on_volume_created, NULL, &error);
   assert(named == InvalidArgument);
   acrylmicrovm_error_free(&error);
 
@@ -66,8 +68,8 @@ static void test_volume_create_rejects_null_handle(void) {
   assert(unnamed == InvalidArgument);
   acrylmicrovm_error_free(&error);
 
-  printf(
-      "  ok: acrylmicrovm_volume_create takes a name and rejects a NULL handle\n");
+  printf("  ok: acrylmicrovm_volume_create takes a name and rejects a NULL "
+         "handle\n");
 }
 
 int main(void) {
