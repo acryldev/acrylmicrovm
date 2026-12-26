@@ -13,7 +13,7 @@ use crate::options::{PyAcrylMicrovmRestOptions, PyBoxOptions, PyOptions};
 use crate::util::map_err;
 use crate::volumes::PyVolumeHandle;
 
-#[pyclass(name = "ACRYL microVMs")]
+#[pyclass(name = "AcrylMicrovm")]
 pub(crate) struct PyAcrylMicrovm {
     pub(crate) runtime: Arc<AcrylMicrovmRuntime>,
 }
