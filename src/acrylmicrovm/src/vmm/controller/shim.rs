@@ -174,15 +174,18 @@ impl VmmHandlerTrait for ShimHandler {
     }
 
     fn stop(&mut self) -> AcrylMicrovmResult<()> {
-        // Graceful shutdown of the recorded pid first, then sweep the box's
-        // whole tree. `graceful_stop` only signals the recorded pid — the outer
-        // bwrap launcher — and a detached box's inner pid-ns tree (inner bwrap +
-        // shim + VM) outlives it, since #851 stopped applying `--die-with-parent`
-        // to detached boxes. The whole tree lives in the box's cgroup, so reap it
-        // by id — *after* graceful shutdown, so libkrun can flush its virtio-blk
-        // buffers first (a cgroup kill is a hard kill; reaping mid-flush risks
-        // qcow2 corruption). Best-effort and idempotent.
+        // `graceful_stop` only signals the recorded pid, the outer bwrap
+        // launcher. A detached box's inner pid-ns tree (inner bwrap + shim + VM)
+        // outlives it, since #851 stopped applying `--die-with-parent` to
+        // detached boxes. So remember the tree while it can still be traced, and
+        // end what is left, giving libkrun time to flush its virtio-blk buffers.
+        // The cgroup sweep comes last: it is a hard kill, and it misses a box
+        // that could not join its cgroup, as in an ordinary login session, whose
+        // processes the kernel does not let an unprivileged user move.
+        // Best-effort and idempotent.
+        let tree = crate::util::process::descendants(self.pid);
         let result = self.graceful_stop();
+        crate::util::process::end_processes(&tree, std::time::Duration::from_secs(2));
         crate::jailer::reap_box(&self.box_id);
         result
     }
@@ -412,6 +415,36 @@ impl VmmController for ShimController {
 mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};
+
+    /// The recorded pid is only the launcher. Without a cgroup to sweep, as in
+    /// a login session, stopping it alone left the VM running unseen.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn stop_ends_the_processes_the_launcher_started() {
+        use crate::util::is_process_alive;
+        use std::io::{BufRead, BufReader};
+
+        let mut launcher = std::process::Command::new("sh")
+            .args(["-c", "setsid sleep 300 & echo $!; wait"])
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut line = String::new();
+        BufReader::new(launcher.stdout.take().unwrap())
+            .read_line(&mut line)
+            .unwrap();
+        let inner: u32 = line.trim().parse().unwrap();
+        assert!(is_process_alive(inner));
+
+        ShimHandler::from_pid(launcher.id(), BoxID::parse("abcdefghijkl").unwrap())
+            .stop()
+            .unwrap();
+        let _ = launcher.wait();
+        let left = is_process_alive(inner);
+        unsafe { libc::kill(inner as i32, libc::SIGKILL) };
+
+        assert!(!left, "the inner process outlived the stop");
+    }
 
     /// Captures `tracing` output into a shared byte buffer so a test can
     /// assert what was (and wasn't) written by an event emitted within

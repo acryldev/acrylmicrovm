@@ -436,7 +436,7 @@ jobs:
           flags: rust-unit
           use_oidc: true
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
       - name: Upload external native binding coverage
         if: matrix.platform.target == 'linux-x64-gnu'
@@ -446,7 +446,7 @@ jobs:
           flags: rust-unit
           use_oidc: true
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
   # Python SDK unit tests
   python:
@@ -480,7 +480,7 @@ jobs:
           flags: python
           use_oidc: true
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
   # Node.js SDK unit tests
   node:
@@ -538,7 +538,7 @@ jobs:
           flags: node
           use_oidc: true
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
   # Go SDK unit tests
   go:
@@ -625,7 +625,7 @@ jobs:
           flags: go
           use_oidc: true
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
   guest_artifacts:
     name: Guest Artifacts (${{ matrix.os }} / ${{ matrix.target }} / ${{ matrix.profile }})
@@ -775,7 +775,7 @@ jobs:
           flags: plugins
           use_oidc: true
           disable_search: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
   # A skipped test job cannot publish Codecov's separately required status.
   # Validate the PR's changed files with Codecov instead of forcing a pass.
@@ -803,7 +803,7 @@ jobs:
         with:
           run_command: empty-upload
           use_oidc: true
-          fail_ci_if_error: true
+          fail_ci_if_error: ${{ vars.CODECOV_ENABLED == 'true' }}
 
   # Single required status check for branch protection / merge queue.
   # Passes only if every job above succeeded or was skipped (path- or event-filtered).

@@ -97,6 +97,9 @@ and bypass change filters. Combined Rust and CLI coverage runs on all three plat
 non-VM integration tests and Linux guest tests. Codecov requires 90% coverage of changed lines
 and reports total coverage.
 
+Until the repository is registered with Codecov, a failed upload does not fail the job. Set the
+repository variable `CODECOV_ENABLED` to `true` after registering it to make uploads mandatory.
+
 The Linux Rust jobs enable unprivileged user namespaces on their disposable runners
 so SSH guest tests can create private user/mount namespaces. This temporarily disables
 Ubuntu's AppArmor user-namespace restriction, as the Nix job does for its jailer.

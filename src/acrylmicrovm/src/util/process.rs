@@ -132,6 +132,81 @@ pub fn kill_process(pid: u32) -> bool {
     unsafe { libc::kill(pid as i32, libc::SIGKILL) == 0 || !is_process_alive(pid) }
 }
 
+/// A process named by pid and start time, so a reused pid is never taken for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProcessRef {
+    pid: u32,
+    start: u64,
+}
+
+impl ProcessRef {
+    fn is_alive(self) -> bool {
+        process_start_time(self.pid) == Some(self.start) && is_process_alive(self.pid)
+    }
+
+    fn signal(self, signal: i32) {
+        if self.is_alive() {
+            unsafe { libc::kill(self.pid as i32, signal) };
+        }
+    }
+}
+
+/// Every process below `pid`. Take this before ending `pid`: once a parent is
+/// gone its children belong to init and can no longer be traced to it.
+///
+/// Linux only; elsewhere a box is a single process and this is empty.
+pub fn descendants(pid: u32) -> Vec<ProcessRef> {
+    #[cfg(target_os = "linux")]
+    {
+        let all: Vec<(u32, u32)> = std::fs::read_dir("/proc")
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| entry.ok()?.file_name().to_str()?.parse::<u32>().ok())
+            .filter_map(|child| Some((child, parent_pid(child)?)))
+            .collect();
+        let mut tree = vec![pid];
+        let mut next = 0;
+        while next < tree.len() {
+            let parent = tree[next];
+            tree.extend(all.iter().filter(|(_, p)| *p == parent).map(|(c, _)| *c));
+            next += 1;
+        }
+
+        tree.into_iter()
+            .skip(1)
+            .filter_map(|pid| process_start_time(pid).map(|start| ProcessRef { pid, start }))
+            .collect()
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = pid;
+        Vec::new()
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn parent_pid(pid: u32) -> Option<u32> {
+    let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+    let line = status.lines().find_map(|l| l.strip_prefix("PPid:"))?;
+    line.trim().parse().ok()
+}
+
+/// End the processes that are still alive: SIGTERM, up to `grace` to finish
+/// their writes, then SIGKILL.
+pub fn end_processes(processes: &[ProcessRef], grace: Duration) {
+    processes.iter().for_each(|p| p.signal(libc::SIGTERM));
+
+    let deadline = std::time::Instant::now() + grace;
+    while processes.iter().any(|p| p.is_alive()) {
+        if std::time::Instant::now() >= deadline {
+            processes.iter().for_each(|p| p.signal(libc::SIGKILL));
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
 /// Read a foreign process's start-time fingerprint for PID-reuse detection.
 ///
 /// Parent-side counterpart of [`crate::jailer::common::pid::write_pid_file_raw`],
